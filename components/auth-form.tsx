@@ -1,0 +1,17 @@
+"use client";
+import Link from "next/link";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { Check, MessageSquare, Sparkles } from "lucide-react";
+import type { AuthState } from "@/actions/auth";
+import { Button, Field } from "@/components/ui";
+
+type AuthAction=(state:AuthState,formData:FormData)=>Promise<AuthState>;
+function Submit({children}:{children:string}){const {pending}=useFormStatus();return <Button type="submit" disabled={pending}>{pending?"Please wait…":children}</Button>}
+export function AuthForm({mode,action,next}:{mode:"login"|"signup"|"forgot"|"reset";action:AuthAction;next?:string}){
+  const [state,formAction]=useActionState(action,{});const copy={login:["Welcome back","Sign in to continue to your workspace.","Sign in"],signup:["Create your account","Start a secure 30-day Growth trial.","Create account"],forgot:["Reset your password","We’ll send a secure recovery link.","Send reset link"],reset:["Choose a new password","Use a strong password you haven’t used before.","Update password"]}[mode];
+  return <main className="auth-page"><section className="auth-brand"><div className="logo auth-logo"><span className="logo-mark"><MessageSquare size={18}/><Sparkles size={10}/></span><span><b>Avyrova</b><small>AI Receptionist</small></span></div><div><BadgeLine text="Every lead answered"/><BadgeLine text="Every opportunity captured"/><BadgeLine text="Secure multi-tenant workspaces"/></div><p>Built for home-service teams that want every customer conversation to become an opportunity.</p></section><section className="auth-card"><div className="auth-card-head"><h1>{copy[0]}</h1><p>{copy[1]}</p></div><form action={formAction} className="form-grid">{next&&<input type="hidden" name="next" value={next}/>} {mode==="signup"&&<Field label="Full name"><input name="fullName" autoComplete="name" required minLength={2}/></Field>}{mode!=="reset"&&<Field label="Email address"><input name="email" type="email" autoComplete="email" required/></Field>}{["login","signup","reset"].includes(mode)&&<Field label={mode==="reset"?"New password":"Password"}><input name="password" type="password" autoComplete={mode==="login"?"current-password":"new-password"} required minLength={8}/></Field>}{["signup","reset"].includes(mode)&&<Field label="Confirm password"><input name="confirmPassword" type="password" autoComplete="new-password" required minLength={8}/></Field>}{state.error&&<div className="form-alert error" role="alert">{state.error}</div>}{state.success&&<div className="form-alert success" role="status">{state.success}</div>}<Submit>{copy[2]}</Submit>{["login","signup"].includes(mode)&&<Button type="button" variant="secondary" disabled>Continue with Google <BadgeSoon/></Button>}</form><AuthLinks mode={mode}/></section></main>;
+}
+function BadgeLine({text}:{text:string}){return <span className="auth-benefit"><Check size={16}/>{text}</span>}
+function BadgeSoon(){return <small className="coming-soon">Coming soon</small>}
+function AuthLinks({mode}:{mode:string}){if(mode==="login")return <div className="auth-links"><Link href="/forgot-password">Forgot password?</Link><span>New to Avyrova? <Link href="/signup">Create an account</Link></span></div>;if(mode==="signup")return <div className="auth-links"><span>Already have an account? <Link href="/login">Sign in</Link></span></div>;return <div className="auth-links"><Link href="/login">Return to sign in</Link></div>}

@@ -9,12 +9,12 @@ import { Avatar, Badge, Button, Card, Drawer } from "@/components/ui";
 import { AddLeadModal } from "@/components/forms";
 import type { Lead } from "@/types";
 
-const metrics = [["Conversations", "128", "+18%", MessageSquare, [5,7,6,9,8,12]], ["New Leads", "42", "+21%", UserPlus, [3,5,4,7,9,11]], ["Appointments", "17", "+31%", CalendarCheck, [2,4,3,6,5,8]], ["Estimated Job Value", "$8,940", "+27%", DollarSign, [4,6,5,8,10,13]]] as const;
 const statusTone = (status: string) => status === "Confirmed" || status === "Converted" || status === "Qualified" ? "green" : status === "Pending" || status === "Contacted" ? "amber" : status === "Cancelled" || status === "Lost" ? "red" : "blue";
 function Sparkline({ data }: { data: readonly number[] }) { const max = Math.max(...data); return <svg viewBox="0 0 90 32" className="sparkline" aria-hidden="true"><polyline points={data.map((value,index) => `${index*18},${30-value/max*24}`).join(" ")} fill="none" stroke="#079455" strokeWidth="2.5" strokeLinecap="round"/></svg>; }
 
 export function DashboardPage() {
   const router = useRouter(); const conversations = useAppStore(s => s.conversations); const leads = useAppStore(s => s.leads); const appointments = useAppStore(s => s.appointments); const selectConversation = useAppStore(s => s.selectConversation); const [selectedLead,setSelectedLead] = useState<Lead|null>(null); const [leadOpen,setLeadOpen] = useState(false); const [range,setRange] = useState("7");
+  const metrics=[["Conversations",conversations.length.toLocaleString(),"Live",MessageSquare,[5,7,6,9,8,12]],["New Leads",leads.length.toLocaleString(),"Live",UserPlus,[3,5,4,7,9,11]],["Appointments",appointments.length.toLocaleString(),"Live",CalendarCheck,[2,4,3,6,5,8]],["Estimated Job Value",`$${leads.reduce((sum,lead)=>sum+lead.value,0).toLocaleString()}`,"Live",DollarSign,[4,6,5,8,10,13]]] as const;
   useEffect(() => { const action = (event: Event) => { if ((event as CustomEvent).detail === "/dashboard") setLeadOpen(true); }; window.addEventListener("page-action", action); return () => window.removeEventListener("page-action", action); }, []);
   const visibleChart = useMemo(() => range === "7" ? chartData : range === "30" ? [...chartData, ...chartData.map((item,index) => ({ ...item, day: `Jul ${index+3}`, all: item.all+9, ai: item.ai+7 }))].sort((a,b) => a.day.localeCompare(b.day)) : chartData.map(item => ({ ...item, all: Math.round(item.all*1.35), ai: Math.round(item.ai*1.34), human: Math.round(item.human*1.4) })), [range]);
   const hour = new Date().getHours(); const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
