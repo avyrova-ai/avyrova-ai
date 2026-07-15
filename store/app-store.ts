@@ -1,0 +1,25 @@
+"use client";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { appointments, conversations, leads, notifications, serviceCatalog } from "@/data/mock";
+import type { Appointment, Conversation, Lead, Service } from "@/types";
+
+interface AppState {
+  mobileOpen: boolean; selectedConversation: string; conversations: Conversation[]; leads: Lead[]; appointments: Appointment[]; services: Service[]; notifications: typeof notifications;
+  setMobileOpen: (open: boolean) => void; selectConversation: (id: string) => void; sendMessage: (id: string, text: string) => void;
+  addLead: (lead: Lead) => void; updateLead: (id: string, data: Partial<Lead>) => void; deleteLead: (id: string) => void;
+  addAppointment: (appointment: Appointment) => void; updateAppointment: (id: string, data: Partial<Appointment>) => void;
+  addService: (service: Service) => void; updateService: (id: string, data: Partial<Service>) => void; deleteService: (id: string) => void;
+  toggleIntegrationNotice: () => void;
+}
+
+export const useAppStore = create<AppState>()(persist((set) => ({
+  mobileOpen: false, selectedConversation: "c1", conversations, leads, appointments, services: serviceCatalog, notifications,
+  setMobileOpen: (mobileOpen) => set({ mobileOpen }), selectConversation: (selectedConversation) => set({ selectedConversation }),
+  sendMessage: (id, text) => set((state) => ({ conversations: state.conversations.map((conversation) => conversation.id === id ? { ...conversation, preview: text, messages: [...conversation.messages, { id: crypto.randomUUID(), sender: "human", text, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }] } : conversation) })),
+  addLead: (lead) => set((state) => ({ leads: [lead, ...state.leads] })), updateLead: (id, data) => set((state) => ({ leads: state.leads.map((lead) => lead.id === id ? { ...lead, ...data } : lead) })), deleteLead: (id) => set((state) => ({ leads: state.leads.filter((lead) => lead.id !== id) })),
+  addAppointment: (appointment) => set((state) => ({ appointments: [appointment, ...state.appointments] })), updateAppointment: (id, data) => set((state) => ({ appointments: state.appointments.map((appointment) => appointment.id === id ? { ...appointment, ...data } : appointment) })),
+  addService: (service) => set((state) => ({ services: [service, ...state.services] })), updateService: (id, data) => set((state) => ({ services: state.services.map((service) => service.id === id ? { ...service, ...data } : service) })), deleteService: (id) => set((state) => ({ services: state.services.filter((service) => service.id !== id) })),
+  toggleIntegrationNotice: () => undefined,
+}), { name: "leadpilot-ai-state", partialize: (state) => ({ conversations: state.conversations, leads: state.leads, appointments: state.appointments, services: state.services }) }));
+
