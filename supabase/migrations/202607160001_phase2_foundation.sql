@@ -200,7 +200,7 @@ returns table(allowed boolean,used integer,"limit" integer,remaining integer,per
 language plpgsql security definer set search_path=public,pg_temp as $$ declare v_cycle public.usage_cycles%rowtype;v_sub public.subscriptions%rowtype;v_already boolean;v_total integer;v_remaining integer; begin
   if not private.is_organization_member(p_organization_id) then raise exception 'Forbidden' using errcode='42501'; end if;
   if not exists(select 1 from public.conversations where id=p_conversation_id and organization_id=p_organization_id) then raise exception 'Conversation not found' using errcode='P0002'; end if;
-  select exists(select 1 from public.usage_events where idempotency_key=p_idempotency_key) into v_already;
+  select exists(select 1 from public.usage_events where organization_id=p_organization_id and idempotency_key=p_idempotency_key) into v_already;
   select * into v_cycle from public.usage_cycles where organization_id=p_organization_id and status='active' and now()>=starts_at and now()<ends_at for update;
   if not found then raise exception 'No active usage cycle' using errcode='P0002'; end if;
   select * into v_sub from public.subscriptions where organization_id=p_organization_id for update;
@@ -245,7 +245,7 @@ create or replace function public.get_organization_analytics(p_organization_id u
     'average_response_seconds',(select coalesce(round(avg(extract(epoch from(response.created_at-customer_message.created_at)))::numeric,2),0) from public.messages customer_message cross join lateral(select created_at from public.messages response where response.conversation_id=customer_message.conversation_id and response.created_at>customer_message.created_at and response.sender_type in('ai','human') order by response.created_at limit 1)response where customer_message.organization_id=p_organization_id and customer_message.sender_type='customer' and customer_message.created_at between p_start and p_end),
     'leads_by_source',(select coalesce(jsonb_object_agg(source,total),'{}') from(select source,count(*) total from public.leads where organization_id=p_organization_id and created_at between p_start and p_end group by source)s),
     'appointments_by_service',(select coalesce(jsonb_object_agg(name,total),'{}') from(select sv.name,count(*) total from public.appointments a join public.services sv on sv.id=a.service_id where a.organization_id=p_organization_id and a.starts_at between p_start and p_end group by sv.name)s),
-    'peak_conversation_hours',(select coalesce(jsonb_object_agg(hour,total),'{}') from(select to_char(created_at,'HH24') hour,count(*) total from public.conversations where organization_id=p_organization_id and created_at between p_start and p_end group by 1 order by 1)s)
+    'peak_conversation_hours',(select coalesce(jsonb_object_agg(conversation_hour,total),'{}') from(select to_char(created_at,'HH24') as conversation_hour,count(*) as total from public.conversations where organization_id=p_organization_id and created_at between p_start and p_end group by 1 order by 1)s)
   );end;$$;
 grant execute on function public.get_organization_analytics(uuid,timestamptz,timestamptz) to authenticated;
 

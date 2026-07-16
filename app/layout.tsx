@@ -3,6 +3,12 @@ import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { ToastProvider } from "@/components/toast-provider";
 import "./globals.css";
+import "./design-system.css";
+import "./auth-design.css";
+import "./product-experience.css";
+import "./conversation-experience.css";
+import "./crm-experience.css";
+import "./business-experience.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,4 +25,4 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image", title: "Avyrova · AI Receptionist", description: "Every lead answered. Every opportunity captured.", images: [`${origin}/og.png`] },
   };
 }
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body className={inter.variable}>{children}<ToastProvider/></body></html>; }
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en" className={inter.variable}><body>{children}<ToastProvider/></body></html>; }

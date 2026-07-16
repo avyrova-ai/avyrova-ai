@@ -1,0 +1,98 @@
+:root {
+  /* Brand and semantic color tokens */
+  --avy-green: #00a86b;
+  --avy-green-dark: #007a4d;
+  --background: #f8faf9;
+  --surface: #ffffff;
+  --border: #e8ecea;
+  --text-primary: #111827;
+  --text-secondary: #64748b;
+
+  /* Supporting semantic colors */
+  --surface-subtle: #f3f7f5;
+  --surface-accent: #ecfdf3;
+  --focus-ring: rgba(0, 168, 107, .24);
+  --danger: #d92d20;
+  --warning: #b54708;
+  --info: #175cd3;
+
+  /* 4px spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius scale */
+  --radius-small: 10px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  /* var(--font-inter, Inter): the fallback keeps this token valid even where
+     the next/font variable class is not applied (guaranteed-invalid vars would
+     silently disable every `font:` shorthand that uses these tokens). */
+  --font-display: "SF Pro Display", "SF Pro Text", var(--font-inter, Inter), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "SF Pro Display", "SF Pro Text", var(--font-inter, Inter), Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-display-size: 48px;
+  --text-page-title-size: 32px;
+  --text-section-title-size: 20px;
+  --text-card-title-size: 16px;
+  --text-body-size: 15px;
+  --text-secondary-size: 14px;
+
+  /* Elevation and motion */
+  --shadow-surface: 0 1px 2px rgba(17, 24, 39, .03), 0 8px 24px rgba(17, 24, 39, .045);
+  --shadow-floating: 0 18px 48px rgba(17, 24, 39, .12);
+  --duration-fast: 150ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --sidebar-width: clamp(232px, 16vw, 264px);
+  --content-max: 1600px;
+}
+
+.text-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display-size);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.05;
+}
+.text-page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-page-title-size);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+.text-section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-section-title-size);
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.25;
+}
+.text-card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-card-title-size);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+.text-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  font-weight: 400;
+  line-height: 1.55;
+}
+.text-secondary {
+  font-family: var(--font-body);
+  font-size: var(--text-secondary-size);
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}

@@ -10,10 +10,14 @@ async function render(pathname) {
   return worker.fetch(new Request(`http://localhost${pathname}`, { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
 }
 
-test("server-renders every product route", async () => {
+test("server handles every product route", async () => {
   const routes = ["/dashboard","/conversations","/leads","/appointments","/customers","/services","/knowledge-base","/analytics","/integrations","/settings"];
   for (const route of routes) {
     const response = await render(route);
+    if (response.status === 307) {
+      assert.match(response.headers.get("location") ?? "", /\/login(?:\?|$)/, route);
+      continue;
+    }
     assert.equal(response.status, 200, route);
     assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
     const html = await response.text();

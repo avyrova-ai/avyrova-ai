@@ -1,52 +1,1364 @@
-// Regenerate after applying migrations:
-// npx supabase gen types typescript --local > types/database.ts
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
-type Table<Row, Insert = Partial<Row>, Update = Partial<Insert>> = { Row: Row; Insert: Insert; Update: Update; Relationships: [] };
-type Tenant = { id: string; organization_id: string; created_at: string };
-type Timestamped = { created_at: string; updated_at: string };
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.5"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
-      profiles: Table<{ id:string;full_name:string;avatar_url:string|null;phone:string|null;created_at:string;updated_at:string }>;
-      organizations: Table<{ id:string;name:string;slug:string;industry:string;timezone:string;currency:string;country:string;logo_url:string|null;created_by:string;created_at:string;updated_at:string }>;
-      organization_members: Table<{ id:string;organization_id:string;user_id:string;role:Database["public"]["Enums"]["organization_role"];status:Database["public"]["Enums"]["member_status"];joined_at:string }>;
-      organization_settings: Table<{ organization_id:string;ai_name:string;ai_enabled:boolean;tone:string;greeting_message:string;response_length:string;business_hours:Json;after_hours_behavior:string;human_handoff_rules:string;emergency_keywords:string[];notification_preferences:Json;updated_at:string }>;
-      subscriptions: Table<{ organization_id:string;plan:Database["public"]["Enums"]["subscription_plan"];status:Database["public"]["Enums"]["subscription_status"];billing_cycle_start:string;billing_cycle_end:string;conversation_limit:number;extra_conversation_credits:number;automatic_overage_enabled:boolean;created_at:string;updated_at:string }>;
-      usage_cycles: Table<Tenant & { starts_at:string;ends_at:string;included_conversations:number;used_conversations:number;extra_credits_used:number;status:"active"|"closed" }>;
-      usage_events: Table<Tenant & { conversation_id:string|null;event_type:string;quantity:number;idempotency_key:string;metadata:Json }>;
-      customers: Table<Tenant & Timestamped & { full_name:string;email:string|null;phone:string|null;location:string|null;preferred_channel:string|null;tags:string[];status:string;lifetime_value:number;last_contact_at:string|null }>;
-      leads: Table<Tenant & Timestamped & { customer_id:string;service_id:string|null;source:string;status:"new"|"qualified"|"contacted"|"converted"|"lost";estimated_value:number;assigned_to:string|null;notes:string|null }>;
-      conversations: Table<Tenant & Timestamped & { customer_id:string;channel:string;status:"open"|"resolved";assigned_to:string|null;ai_handling_enabled:boolean;unread_count:number;last_message_at:string;resolved_at:string|null }>;
-      messages: Table<Tenant & { conversation_id:string;sender_type:"customer"|"ai"|"human"|"system";sender_user_id:string|null;body:string;message_type:string;external_message_id:string|null;delivery_status:string;metadata:Json }>;
-      appointments: Table<Tenant & Timestamped & { customer_id:string;service_id:string;assigned_to:string|null;starts_at:string;ends_at:string;status:"pending"|"confirmed"|"completed"|"cancelled";location:string|null;notes:string|null }>;
-      services: Table<Tenant & Timestamped & { name:string;category:string;description:string;starting_price:number;duration_minutes:number;active:boolean;booking_enabled:boolean }>;
-      knowledge_base_entries: Table<Tenant & Timestamped & { category:string;title:string;content:string;active:boolean;sort_order:number }>;
-      faqs: Table<Tenant & Timestamped & { question:string;answer:string;active:boolean;sort_order:number }>;
-      integrations: Table<Tenant & Timestamped & { provider:string;status:"disconnected"|"connected"|"error";configuration:Json;last_synced_at:string|null }>;
-      notifications: Table<Tenant & { user_id:string|null;type:string;title:string;body:string;read_at:string|null;metadata:Json }>;
-      internal_notes: Table<Tenant & Timestamped & { customer_id:string|null;conversation_id:string|null;lead_id:string|null;author_id:string;body:string }>;
-      team_invitations: Table<Tenant & Timestamped & { email:string;role:Database["public"]["Enums"]["organization_role"];status:string;token_hash:string;invited_by:string;expires_at:string;accepted_at:string|null }>;
-      audit_logs: Table<Tenant & { actor_user_id:string|null;action:string;entity_type:string;entity_id:string|null;old_values:Json|null;new_values:Json|null;metadata:Json }>;
-    };
-    Views: Record<never, never>;
+      appointments: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          customer_id: string
+          ends_at: string
+          id: string
+          location: string | null
+          notes: string | null
+          organization_id: string
+          service_id: string
+          starts_at: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          customer_id: string
+          ends_at: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          organization_id: string
+          service_id: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          customer_id?: string
+          ends_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          organization_id?: string
+          service_id?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_customer_tenant_fkey"
+            columns: ["customer_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "appointments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_service_tenant_fkey"
+            columns: ["service_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json
+          new_values: Json | null
+          old_values: Json | null
+          organization_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json
+          new_values?: Json | null
+          old_values?: Json | null
+          organization_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json
+          new_values?: Json | null
+          old_values?: Json | null
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_usage: {
+        Row: {
+          attempt_count: number
+          conversation_id: string | null
+          created_at: string
+          error_code: string | null
+          estimated_cost: number
+          fallback_used: boolean
+          id: string
+          input_tokens: number
+          latency_ms: number
+          message_id: string | null
+          model: string
+          organization_id: string
+          output_tokens: number
+          provider: string
+          status: string
+          total_tokens: number
+        }
+        Insert: {
+          attempt_count?: number
+          conversation_id?: string | null
+          created_at?: string
+          error_code?: string | null
+          estimated_cost?: number
+          fallback_used?: boolean
+          id?: string
+          input_tokens?: number
+          latency_ms?: number
+          message_id?: string | null
+          model: string
+          organization_id: string
+          output_tokens?: number
+          provider: string
+          status?: string
+          total_tokens?: number
+        }
+        Update: {
+          attempt_count?: number
+          conversation_id?: string | null
+          created_at?: string
+          error_code?: string | null
+          estimated_cost?: number
+          fallback_used?: boolean
+          id?: string
+          input_tokens?: number
+          latency_ms?: number
+          message_id?: string | null
+          model?: string
+          organization_id?: string
+          output_tokens?: number
+          provider?: string
+          status?: string
+          total_tokens?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_conversation_tenant_fkey"
+            columns: ["conversation_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "ai_usage_message_tenant_fkey"
+            columns: ["message_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "ai_usage_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_request_rate_limits: {
+        Row: {
+          key_hash: string
+          organization_id: string
+          request_count: number
+          scope: string
+          window_started_at: string
+        }
+        Insert: {
+          key_hash: string
+          organization_id: string
+          request_count?: number
+          scope: string
+          window_started_at?: string
+        }
+        Update: {
+          key_hash?: string
+          organization_id?: string
+          request_count?: number
+          scope?: string
+          window_started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_request_rate_limits_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          ai_handling_enabled: boolean
+          assigned_to: string | null
+          channel: string
+          created_at: string
+          customer_id: string
+          id: string
+          last_message_at: string
+          organization_id: string
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["conversation_status"]
+          unread_count: number
+          updated_at: string
+        }
+        Insert: {
+          ai_handling_enabled?: boolean
+          assigned_to?: string | null
+          channel: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          last_message_at?: string
+          organization_id: string
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["conversation_status"]
+          unread_count?: number
+          updated_at?: string
+        }
+        Update: {
+          ai_handling_enabled?: boolean
+          assigned_to?: string | null
+          channel?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          last_message_at?: string
+          organization_id?: string
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["conversation_status"]
+          unread_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_customer_tenant_fkey"
+            columns: ["customer_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "conversations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          last_contact_at: string | null
+          lifetime_value: number
+          location: string | null
+          organization_id: string
+          phone: string | null
+          preferred_channel: string | null
+          status: string
+          tags: string[]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          last_contact_at?: string | null
+          lifetime_value?: number
+          location?: string | null
+          organization_id: string
+          phone?: string | null
+          preferred_channel?: string | null
+          status?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          last_contact_at?: string | null
+          lifetime_value?: number
+          location?: string | null
+          organization_id?: string
+          phone?: string | null
+          preferred_channel?: string | null
+          status?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      faqs: {
+        Row: {
+          active: boolean
+          answer: string
+          created_at: string
+          id: string
+          organization_id: string
+          question: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          answer: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          question: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          answer?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          question?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faqs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integrations: {
+        Row: {
+          configuration: Json
+          created_at: string
+          id: string
+          last_synced_at: string | null
+          organization_id: string
+          provider: string
+          status: Database["public"]["Enums"]["integration_status"]
+          updated_at: string
+        }
+        Insert: {
+          configuration?: Json
+          created_at?: string
+          id?: string
+          last_synced_at?: string | null
+          organization_id: string
+          provider: string
+          status?: Database["public"]["Enums"]["integration_status"]
+          updated_at?: string
+        }
+        Update: {
+          configuration?: Json
+          created_at?: string
+          id?: string
+          last_synced_at?: string | null
+          organization_id?: string
+          provider?: string
+          status?: Database["public"]["Enums"]["integration_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integrations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      internal_notes: {
+        Row: {
+          author_id: string
+          body: string
+          conversation_id: string | null
+          created_at: string
+          customer_id: string | null
+          id: string
+          lead_id: string | null
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          conversation_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          lead_id?: string | null
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          conversation_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          lead_id?: string | null
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internal_notes_conversation_tenant_fkey"
+            columns: ["conversation_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "internal_notes_customer_tenant_fkey"
+            columns: ["customer_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "internal_notes_lead_tenant_fkey"
+            columns: ["lead_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "internal_notes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      knowledge_base_entries: {
+        Row: {
+          active: boolean
+          category: string
+          content: string
+          created_at: string
+          id: string
+          organization_id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category: string
+          content: string
+          created_at?: string
+          id?: string
+          organization_id: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          content?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_base_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          customer_id: string
+          estimated_value: number
+          id: string
+          notes: string | null
+          organization_id: string
+          service_id: string | null
+          source: string
+          status: Database["public"]["Enums"]["lead_status"]
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          customer_id: string
+          estimated_value?: number
+          id?: string
+          notes?: string | null
+          organization_id: string
+          service_id?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          customer_id?: string
+          estimated_value?: number
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          service_id?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_customer_tenant_fkey"
+            columns: ["customer_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "leads_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_service_tenant_fkey"
+            columns: ["service_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          delivery_status: string
+          external_message_id: string | null
+          id: string
+          message_type: string
+          metadata: Json
+          organization_id: string
+          sender_type: Database["public"]["Enums"]["sender_type"]
+          sender_user_id: string | null
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          delivery_status?: string
+          external_message_id?: string | null
+          id?: string
+          message_type?: string
+          metadata?: Json
+          organization_id: string
+          sender_type: Database["public"]["Enums"]["sender_type"]
+          sender_user_id?: string | null
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          delivery_status?: string
+          external_message_id?: string | null
+          id?: string
+          message_type?: string
+          metadata?: Json
+          organization_id?: string
+          sender_type?: Database["public"]["Enums"]["sender_type"]
+          sender_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_tenant_fkey"
+            columns: ["conversation_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "messages_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          metadata: Json
+          organization_id: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          organization_id: string
+          read_at?: string | null
+          title: string
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          organization_id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          id: string
+          joined_at: string
+          organization_id: string
+          role: Database["public"]["Enums"]["organization_role"]
+          status: Database["public"]["Enums"]["member_status"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          joined_at?: string
+          organization_id: string
+          role?: Database["public"]["Enums"]["organization_role"]
+          status?: Database["public"]["Enums"]["member_status"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          joined_at?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["organization_role"]
+          status?: Database["public"]["Enums"]["member_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_settings: {
+        Row: {
+          after_hours_behavior: string
+          ai_enabled: boolean
+          ai_name: string
+          business_hours: Json
+          emergency_keywords: string[]
+          greeting_message: string
+          human_handoff_rules: string
+          notification_preferences: Json
+          organization_id: string
+          response_length: string
+          tone: string
+          updated_at: string
+        }
+        Insert: {
+          after_hours_behavior?: string
+          ai_enabled?: boolean
+          ai_name?: string
+          business_hours?: Json
+          emergency_keywords?: string[]
+          greeting_message?: string
+          human_handoff_rules?: string
+          notification_preferences?: Json
+          organization_id: string
+          response_length?: string
+          tone?: string
+          updated_at?: string
+        }
+        Update: {
+          after_hours_behavior?: string
+          ai_enabled?: boolean
+          ai_name?: string
+          business_hours?: Json
+          emergency_keywords?: string[]
+          greeting_message?: string
+          human_handoff_rules?: string
+          notification_preferences?: Json
+          organization_id?: string
+          response_length?: string
+          tone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          country: string
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          industry: string
+          logo_url: string | null
+          name: string
+          slug: string
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          country?: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          id?: string
+          industry?: string
+          logo_url?: string | null
+          name: string
+          slug: string
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          industry?: string
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          active: boolean
+          booking_enabled: boolean
+          category: string
+          created_at: string
+          description: string
+          duration_minutes: number
+          id: string
+          name: string
+          organization_id: string
+          starting_price: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          booking_enabled?: boolean
+          category: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          id?: string
+          name: string
+          organization_id: string
+          starting_price?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          booking_enabled?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          duration_minutes?: number
+          id?: string
+          name?: string
+          organization_id?: string
+          starting_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          automatic_overage_enabled: boolean
+          billing_cycle_end: string
+          billing_cycle_start: string
+          conversation_limit: number
+          created_at: string
+          extra_conversation_credits: number
+          organization_id: string
+          plan: Database["public"]["Enums"]["subscription_plan"]
+          status: Database["public"]["Enums"]["subscription_status"]
+          updated_at: string
+        }
+        Insert: {
+          automatic_overage_enabled?: boolean
+          billing_cycle_end?: string
+          billing_cycle_start?: string
+          conversation_limit?: number
+          created_at?: string
+          extra_conversation_credits?: number
+          organization_id: string
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+        }
+        Update: {
+          automatic_overage_enabled?: boolean
+          billing_cycle_end?: string
+          billing_cycle_start?: string
+          conversation_limit?: number
+          created_at?: string
+          extra_conversation_credits?: number
+          organization_id?: string
+          plan?: Database["public"]["Enums"]["subscription_plan"]
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          organization_id: string
+          role: Database["public"]["Enums"]["organization_role"]
+          status: string
+          token_hash: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by: string
+          organization_id: string
+          role?: Database["public"]["Enums"]["organization_role"]
+          status?: string
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["organization_role"]
+          status?: string
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usage_cycles: {
+        Row: {
+          created_at: string
+          ends_at: string
+          extra_credits_used: number
+          id: string
+          included_conversations: number
+          organization_id: string
+          starts_at: string
+          status: Database["public"]["Enums"]["cycle_status"]
+          used_conversations: number
+        }
+        Insert: {
+          created_at?: string
+          ends_at: string
+          extra_credits_used?: number
+          id?: string
+          included_conversations: number
+          organization_id: string
+          starts_at: string
+          status?: Database["public"]["Enums"]["cycle_status"]
+          used_conversations?: number
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          extra_credits_used?: number
+          id?: string
+          included_conversations?: number
+          organization_id?: string
+          starts_at?: string
+          status?: Database["public"]["Enums"]["cycle_status"]
+          used_conversations?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_cycles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usage_events: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          idempotency_key: string
+          metadata: Json
+          organization_id: string
+          quantity: number
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          idempotency_key: string
+          metadata?: Json
+          organization_id: string
+          quantity?: number
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          idempotency_key?: string
+          metadata?: Json
+          organization_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usage_events_conversation_tenant_fkey"
+            columns: ["conversation_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "organization_id"]
+          },
+          {
+            foreignKeyName: "usage_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
     Functions: {
-      create_workspace: { Args:{p_name:string;p_slug:string;p_industry?:string;p_timezone?:string};Returns:string };
-      consume_ai_conversation_allowance: { Args:{p_organization_id:string;p_conversation_id:string;p_idempotency_key:string};Returns:Array<{allowed:boolean;used:number;limit:number;remaining:number;percentage:number;warning_level:string}> };
-      create_notification: { Args:{p_organization_id:string;p_user_id:string|null;p_type:string;p_title:string;p_body:string;p_metadata?:Json};Returns:string };
-      accept_team_invitation: { Args:{p_token:string};Returns:string };
-      ai_conversation_session_counted: { Args:{p_organization_id:string;p_conversation_id:string};Returns:boolean };
-      write_audit_log: { Args:{p_organization_id:string;p_action:string;p_entity_type:string;p_entity_id?:string|null;p_old_values?:Json|null;p_new_values?:Json|null;p_metadata?:Json};Returns:string };
-      get_organization_analytics: { Args:{p_organization_id:string;p_start:string;p_end:string};Returns:Json };
-    };
+      accept_team_invitation: { Args: { p_token: string }; Returns: string }
+      ai_conversation_session_counted: {
+        Args: { p_conversation_id: string; p_organization_id: string }
+        Returns: boolean
+      }
+      consume_ai_conversation_allowance: {
+        Args: {
+          p_conversation_id: string
+          p_idempotency_key: string
+          p_organization_id: string
+        }
+        Returns: {
+          allowed: boolean
+          limit: number
+          percentage: number
+          remaining: number
+          used: number
+          warning_level: string
+        }[]
+      }
+      consume_ai_request_rate_limit: {
+        Args: {
+          p_key_hash: string
+          p_limit: number
+          p_organization_id: string
+          p_scope: string
+          p_window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          remaining: number
+          retry_after_seconds: number
+        }[]
+      }
+      create_notification: {
+        Args: {
+          p_body: string
+          p_metadata?: Json
+          p_organization_id: string
+          p_title: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      create_workspace: {
+        Args: {
+          p_industry?: string
+          p_name: string
+          p_slug: string
+          p_timezone?: string
+        }
+        Returns: string
+      }
+      get_organization_analytics: {
+        Args: { p_end: string; p_organization_id: string; p_start: string }
+        Returns: Json
+      }
+      write_audit_log: {
+        Args: {
+          p_action: string
+          p_entity_id?: string
+          p_entity_type: string
+          p_metadata?: Json
+          p_new_values?: Json
+          p_old_values?: Json
+          p_organization_id: string
+        }
+        Returns: string
+      }
+    }
     Enums: {
-      organization_role:"owner"|"admin"|"manager"|"agent"|"viewer";
-      member_status:"active"|"invited"|"suspended";
-      subscription_plan:"starter"|"growth"|"pro"|"enterprise";
-      subscription_status:"trialing"|"active"|"past_due"|"cancelled";
-    };
-    CompositeTypes: Record<never, never>;
-  };
+      appointment_status: "pending" | "confirmed" | "completed" | "cancelled"
+      conversation_status: "open" | "resolved"
+      cycle_status: "active" | "closed"
+      integration_status: "disconnected" | "connected" | "error"
+      lead_status: "new" | "qualified" | "contacted" | "converted" | "lost"
+      member_status: "active" | "invited" | "suspended"
+      organization_role: "owner" | "admin" | "manager" | "agent" | "viewer"
+      sender_type: "customer" | "ai" | "human" | "system"
+      subscription_plan: "starter" | "growth" | "pro" | "enterprise"
+      subscription_status: "trialing" | "active" | "past_due" | "cancelled"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
 }
 
-export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      appointment_status: ["pending", "confirmed", "completed", "cancelled"],
+      conversation_status: ["open", "resolved"],
+      cycle_status: ["active", "closed"],
+      integration_status: ["disconnected", "connected", "error"],
+      lead_status: ["new", "qualified", "contacted", "converted", "lost"],
+      member_status: ["active", "invited", "suspended"],
+      organization_role: ["owner", "admin", "manager", "agent", "viewer"],
+      sender_type: ["customer", "ai", "human", "system"],
+      subscription_plan: ["starter", "growth", "pro", "enterprise"],
+      subscription_status: ["trialing", "active", "past_due", "cancelled"],
+    },
+  },
+} as const

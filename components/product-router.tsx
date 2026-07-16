@@ -1,0 +1,29 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { DashboardPage } from "@/components/dashboard-page";
+import { ConversationsPage } from "@/components/conversations-page";
+import { AppointmentsPage, ServicesPage } from "@/components/records-pages";
+import { CustomersCrmPage, LeadsCrmPage } from "@/components/crm-pages";
+import { AnalyticsPage, KnowledgeBasePage, SettingsPage } from "@/components/admin-pages";
+import { IntegrationsPage } from "@/components/integrations-experience";
+
+const pages: Record<string, React.ComponentType> = {
+  dashboard: DashboardPage,
+  conversations: ConversationsPage,
+  leads: LeadsCrmPage,
+  appointments: AppointmentsPage,
+  customers: CustomersCrmPage,
+  services: ServicesPage,
+  "knowledge-base": KnowledgeBasePage,
+  analytics: AnalyticsPage,
+  integrations: IntegrationsPage,
+  settings: SettingsPage,
+};
+
+export function ProductRouter() {
+  const pathname = usePathname();
+  const slug = pathname.split("/").filter(Boolean)[0] ?? "dashboard";
+  const Page = pages[slug] ?? DashboardPage;
+  return <Page />;
+}

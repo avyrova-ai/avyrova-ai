@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 import { hasSupabaseEnv, publicSupabaseEnv } from "./env";
 
 const authRoutes=["/login","/signup","/forgot-password","/reset-password"];
-const publicRoutes=[...authRoutes,"/auth/callback"];
+const publicRoutes=[...authRoutes,"/auth/callback","/api/webhooks/whatsapp"];
 export async function updateSession(request:NextRequest){
   if(!hasSupabaseEnv())return NextResponse.next({request});
   let response=NextResponse.next({request});const {url,key}=publicSupabaseEnv();
