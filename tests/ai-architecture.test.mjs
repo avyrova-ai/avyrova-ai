@@ -22,7 +22,7 @@ test("AI provider contract supports completion, streaming, usage, and model meta
 test("Ava agent builds a prompt, delegates to its provider, and records conversation memory", async () => {
   const agent = await source("ai/agent/ava-agent.ts");
 
-  assert.match(agent, /buildAvaSystemPrompt\(context, knowledge, tool\)/);
+  assert.match(agent, /buildAvaSystemPrompt\(context, knowledge, tool, decision\)/);
   assert.match(agent, /provider\.sendMessage/);
   assert.match(agent, /memory\?\.append\("conversation", context\.conversationId/);
   assert.match(agent, /organizationId: context\.business\.organizationId/);

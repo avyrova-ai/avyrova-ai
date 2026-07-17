@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export type ToolAction = "create" | "update" | "handoff";
-export type ToolPermission = "lead:create" | "customer:update" | "appointment:create" | "note:create" | "conversation:handoff";
+export type ToolAction = "create" | "update" | "read" | "handoff";
+export type ToolPermission = "lead:create" | "lead:update" | "customer:update" | "appointment:read" | "appointment:create" | "note:create" | "conversation:handoff" | "knowledge:read";
 export type ToolApprovalRequirement = "never" | "confirmation";
 
 export interface ToolExecutionContext {
@@ -34,6 +34,7 @@ export interface ToolExecutionResult {
   message: string;
   actionId?: string;
   recordId?: string;
+  data?: Record<string, unknown>;
 }
 
 export interface ToolAuditEntry {
@@ -52,4 +53,5 @@ export type ToolAuditSink = (entry: ToolAuditEntry) => Promise<void>;
 export interface AvaToolDecision {
   call: ToolCall;
   reason: string;
+  customerConfirmed?: boolean;
 }

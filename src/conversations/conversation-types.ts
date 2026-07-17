@@ -13,5 +13,9 @@ export interface ConversationContext extends ConversationContextInput {
   settings: Database["public"]["Tables"]["organization_settings"]["Row"];
   knowledge: Array<{ title: string; content: string }>;
   lead?: Database["public"]["Tables"]["leads"]["Row"];
+  service?: Pick<Database["public"]["Tables"]["services"]["Row"], "id" | "name">;
+  timezone: string;
+  business: { name:string; industry:string; description:string; location:string; phone:string|null; website:string|null };
   appointments: Database["public"]["Tables"]["appointments"]["Row"][];
+  memories: Array<{ kind: string; content: string }>;
 }

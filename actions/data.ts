@@ -5,7 +5,7 @@ import { databaseFailure, validationFailed } from "@/lib/errors";
 import { processIncomingMessage } from "@/ai/agent/ava-runtime";
 
 const id=z.string().uuid();const customerSchema=z.object({full_name:z.string().min(2),email:z.string().email().optional().or(z.literal("")),phone:z.string().optional(),location:z.string().optional()});
-const leadSchema=z.object({customer_id:id,service_id:id.nullable().optional(),source:z.string().min(2),status:z.enum(["new","qualified","contacted","converted","lost"]),estimated_value:z.number().nonnegative(),assigned_to:id.nullable().optional(),notes:z.string().optional()});
+const leadSchema=z.object({customer_id:id,service_id:id.nullable().optional(),source:z.string().min(2),status:z.enum(["new","qualified","booked","contacted","converted","lost"]),estimated_value:z.number().nonnegative(),assigned_to:id.nullable().optional(),notes:z.string().optional()});
 const serviceSchema=z.object({name:z.string().min(2),category:z.string().min(2),description:z.string().min(10),starting_price:z.number().nonnegative(),duration_minutes:z.number().int().positive(),active:z.boolean(),booking_enabled:z.boolean()});
 const appointmentSchema=z.object({customer_id:id,service_id:id,assigned_to:id.nullable().optional(),starts_at:z.string().datetime(),ends_at:z.string().datetime(),status:z.enum(["pending","confirmed","completed","cancelled"]),location:z.string().optional(),notes:z.string().optional()}).refine(x=>new Date(x.ends_at)>new Date(x.starts_at),"End time must be after start time");
 const conversationSchema=z.object({customer_id:id,channel:z.enum(["whatsapp","website","instagram","messenger"])});

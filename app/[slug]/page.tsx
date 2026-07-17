@@ -5,7 +5,7 @@ import { ProductRouter } from "@/components/product-router";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { loadWorkspace } from "@/lib/backend/load-workspace";
 
-const productSlugs = ["dashboard", "conversations", "leads", "appointments", "customers", "services", "knowledge-base", "analytics", "integrations", "settings"];
+const productSlugs = ["dashboard", "conversations", "leads", "appointments", "customers", "train-ava", "services", "knowledge-base", "analytics", "integrations", "settings", "system-health"];
 const supportedSlugs = new Set(productSlugs);
 
 export function generateStaticParams() {

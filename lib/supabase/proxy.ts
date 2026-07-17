@@ -13,6 +13,10 @@ const publicRoutes = [
   ...authRoutes,
   "/auth/callback",
   "/api/webhooks/whatsapp",
+  // Public Ava website widget: the embed script and its visitor endpoints are
+  // secured by opaque business IDs + signed visitor tokens, not user sessions.
+  "/widget.js",
+  "/api/widget/",
 ];
 
 export async function updateSession(request: NextRequest) {

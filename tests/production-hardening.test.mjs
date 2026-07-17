@@ -47,7 +47,7 @@ test("rate limiting is atomic, tenant scoped, and returns HTTP 429", async () =>
 
 test("provider failure saves the required safe response and hands off", async () => {
   const runtime = await source("ai/agent/ava-runtime.ts");
-  assert.match(runtime, /I am having trouble processing this\. Let me connect you with our team\./);
+  assert.match(runtime, /SAFE_HANDOFF_RESPONSE = AVA_FALLBACK_MESSAGE/);
   assert.match(runtime, /updateAvaState\(input, "handoff"\)/);
   assert.match(runtime, /saveAvaMessage/);
   assert.match(runtime, /status: "failed"/);

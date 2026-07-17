@@ -7,6 +7,8 @@ import { AppointmentsPage, ServicesPage } from "@/components/records-pages";
 import { CustomersCrmPage, LeadsCrmPage } from "@/components/crm-pages";
 import { AnalyticsPage, KnowledgeBasePage, SettingsPage } from "@/components/admin-pages";
 import { IntegrationsPage } from "@/components/integrations-experience";
+import { TrainAvaPage } from "@/components/train-ava-page";
+import { SystemHealthPage } from "@/components/system-health-page";
 
 const pages: Record<string, React.ComponentType> = {
   dashboard: DashboardPage,
@@ -18,6 +20,8 @@ const pages: Record<string, React.ComponentType> = {
   "knowledge-base": KnowledgeBasePage,
   analytics: AnalyticsPage,
   integrations: IntegrationsPage,
+  "train-ava": TrainAvaPage,
+  "system-health": SystemHealthPage,
   settings: SettingsPage,
 };
 

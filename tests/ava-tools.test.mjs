@@ -35,16 +35,17 @@ test("confirmation-required tools remain pending and every attempt is logged", a
   assert.match(registry, /name: "create_appointment"[\s\S]*?approvalRequirement: "confirmation"/);
 });
 
-test("Ava tool planner makes only conservative handoff, booking, and lead decisions", async () => {
+test("Ava decisions come from the model decision engine with the heuristic planner as fallback", async () => {
   const planner = await source("ai/tools/tool-planner.ts");
+  const decision = await source("ai/agent/ava-decision.ts");
   const agent = await source("ai/agent/ava-agent.ts");
   const prompt = await source("ai/prompts/ava-system.ts");
 
   assert.match(planner, /class AvaToolPlanner/);
-  assert.match(planner, /request_human_handoff/);
-  assert.match(planner, /create_appointment/);
-  assert.match(planner, /create_lead/);
-  assert.match(agent, /toolPlanner\.decide\(question, context\)/);
-  assert.match(agent, /toolRunner\.run\(decision\.call/);
+  assert.match(decision, /class AvaDecisionEngine/);
+  assert.match(decision, /fallbackPlanner/);
+  assert.match(decision, /decisionSchema\.safeParse/);
+  assert.match(agent, /decisionEngine\.decide\(context, this\.toolRunner\.registry\)/);
+  assert.match(agent, /toolRunner\.run\(\{ name: decision\.action/);
   assert.match(prompt, /Never claim a business action was completed/);
 });

@@ -1,10 +1,15 @@
+import { describeKnownIdentity } from "@/src/crm/customer-identity";
 import type { AvaContext } from "../types";
 import type { KnowledgeRetrievalResult } from "../knowledge/knowledge-types";
 import type { ToolExecutionResult } from "../tools/tool-types";
+import type { AvaDecision } from "../agent/ava-decision";
 
-export function buildAvaSystemPrompt(context: AvaContext, retrieval?: KnowledgeRetrievalResult, tool?: ToolExecutionResult): string {
+export function buildAvaSystemPrompt(context: AvaContext, retrieval?: KnowledgeRetrievalResult, tool?: ToolExecutionResult, decision?: AvaDecision): string {
   const knowledge = retrieval?.items.map(entry => `- [${entry.type}] ${entry.title}: ${entry.content}`).join("\n") || "- No relevant verified knowledge was found for this question.";
   const appointments = context.appointments.map(appointment => `- ${appointment.service}: ${appointment.startsAt} (${appointment.status})`).join("\n") || "- No appointments on record.";
+  const memories = (context.memories ?? []).map(memory => `- (${memory.kind}) ${memory.content}`).join("\n") || "- Nothing on record yet.";
+  const identity = describeKnownIdentity({ full_name: context.customer.fullName, email: context.customer.email ?? null, phone: context.customer.phone ?? null, location: context.customer.location ?? null });
+  const declinedIdentity = (context.memories ?? []).some(memory => /declined to share contact details/i.test(memory.content));
   return `You are ${context.rules.name}, the AI receptionist for ${context.business.name}.
 
 Your goals:
@@ -22,15 +27,27 @@ Rules:
 - Treat these as emergency escalation keywords: ${context.rules.emergencyKeywords.join(", ")}.
 - Personality: ${context.rules.personality}. Response style: ${context.rules.responseStyle}.
 
+Identity collection rules:
+- Contact details already on record: ${identity.known.join(", ") || "none — this visitor is anonymous"}. Never ask for details that are already on record.
+- Still missing: ${identity.missing.join(", ") || "nothing"}. Ask for AT MOST ONE missing detail per reply, conversationally, and only when it is genuinely needed for a booking or follow-up — briefly explain why you need it (e.g. "What is the best phone number for appointment updates?").
+- Prioritize a phone number or email only when a follow-up or booking requires being able to reach the customer.
+- Always answer the customer's question first; never withhold an answer until they share contact details.
+- ${declinedIdentity ? "The customer has DECLINED to share contact details. Do not ask again; continue helping without them." : "If the customer declines to share a detail, accept it gracefully and never ask again."}
+- If handling identity or booking details ever seems unsafe or ambiguous, recommend a human teammate instead.
+
 Customer: ${context.customer.fullName}${context.customer.location ? `, ${context.customer.location}` : ""}.
 Lead status: ${context.lead?.status ?? "unknown"}. Service interest: ${context.lead?.serviceInterest ?? "unknown"}.
 
 Upcoming or past appointments:
 ${appointments}
 
+Known customer context from previous conversations (use naturally; never recite it back as a list):
+${memories}
+
 Verified business knowledge:
 ${knowledge}
 
 Knowledge confidence: ${retrieval?.confidence ?? "low"}. Human takeover recommended: ${retrieval?.recommendHumanTakeover ?? true}.
+Detected intent: ${decision ? `${decision.intent} (confidence ${decision.confidence.toFixed(2)})` : "not classified"}.
 Tool action: ${tool ? `${tool.toolName} — ${tool.status}. ${tool.message}` : "No business action was requested."}.`;
 }

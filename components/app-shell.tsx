@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { Activity, BarChart3, Bell, BookOpen, CalendarDays, ChevronDown, Contact, Download, LayoutDashboard, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Plug, Plus, Save, Search, Settings, Sparkles, Sun, Users, Wrench, X } from "lucide-react";
+import { Activity, BarChart3, Bell, BookOpen, Bot, CalendarDays, ChevronDown, Contact, Download, LayoutDashboard, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Plug, Plus, Save, Search, Settings, Sparkles, Sun, Users, Wrench, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAppStore } from "@/store/app-store";
 import { Avatar, Button } from "@/components/ui";
@@ -12,9 +12,9 @@ import { logoutAction } from "@/actions/auth";
 import { DevelopmentPanel } from "@/components/development-panel";
 
 const nav = [
-  ["Dashboard", "/dashboard", LayoutDashboard], ["Conversations", "/conversations", MessageSquare], ["Leads", "/leads", Contact], ["Appointments", "/appointments", CalendarDays], ["Customers", "/customers", Users], ["Services", "/services", Wrench], ["Knowledge Base", "/knowledge-base", BookOpen], ["Analytics", "/analytics", BarChart3], ["Integrations", "/integrations", Plug], ["Settings", "/settings", Settings],
+  ["Dashboard", "/dashboard", LayoutDashboard], ["Conversations", "/conversations", MessageSquare], ["Leads", "/leads", Contact], ["Appointments", "/appointments", CalendarDays], ["Customers", "/customers", Users], ["Train Ava", "/train-ava", Bot], ["Services", "/services", Wrench], ["Knowledge Base", "/knowledge-base", BookOpen], ["Analytics", "/analytics", BarChart3], ["System Health", "/system-health", Activity], ["Integrations", "/integrations", Plug], ["Settings", "/settings", Settings],
 ] as const;
-const titles: Record<string, string> = { "/dashboard": "Dashboard", "/conversations": "Conversations", "/leads": "Lead management", "/appointments": "Appointments", "/customers": "Customers", "/services": "Services", "/knowledge-base": "Knowledge base", "/analytics": "Analytics", "/integrations": "Integrations", "/settings": "Settings" };
+const titles: Record<string, string> = { "/dashboard": "Dashboard", "/conversations": "Conversations", "/leads": "Lead management", "/appointments": "Appointments", "/customers": "Customers", "/train-ava":"Train Ava", "/services": "Services", "/knowledge-base": "Knowledge base", "/analytics": "Analytics", "/system-health": "System health", "/integrations": "Integrations", "/settings": "Settings" };
 
 const productPaths = new Set<string>(nav.map(([, href]) => href));
 function navigateProductPath(href: string) {

@@ -987,3 +987,63 @@
     transform: none;
   }
 }
+
+/* Phase 5 — Business Growth (dashboard) + Analytics experience.
+   All colors use semantic tokens so light/dark themes resolve automatically. */
+.growth-section { margin-bottom: var(--space-4); }
+.growth-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+.growth-heading h3 { font-size: var(--text-card-title-size); font-weight: 700; letter-spacing: -.01em; }
+.growth-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.growth-tile { display: flex; align-items: center; gap: var(--space-3); padding: 16px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-medium); box-shadow: var(--shadow-surface); transition: border-color var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard); }
+.growth-tile:hover { border-color: var(--avy-green); transform: translateY(-2px); }
+.growth-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: var(--radius-small); background: var(--surface-accent); color: var(--avy-green); }
+.growth-copy { display: grid; gap: 2px; min-width: 0; }
+.growth-copy small { font-size: 12px; color: var(--text-secondary); }
+.growth-copy b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.growth-copy em { font-size: 11px; font-style: normal; color: var(--text-secondary); }
+
+.revenue-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 22px 24px; margin-bottom: var(--space-4); background: linear-gradient(135deg, var(--surface-accent), var(--surface)); border: 1px solid var(--border); }
+.revenue-hero small { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+.revenue-hero strong { display: block; font-size: clamp(30px, 4vw, 44px); font-weight: 700; letter-spacing: -.03em; margin: 4px 0 6px; color: var(--text-primary); }
+.revenue-hero p { font-size: 13px; margin: 0; max-width: 52ch; }
+.revenue-hero-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 auto; border-radius: var(--radius-medium); background: var(--avy-green); color: #fff; box-shadow: 0 8px 20px light-dark(rgba(0,168,107,.28), rgba(0,192,125,.22)); }
+
+.analytics-section-title { font-size: var(--text-card-title-size); font-weight: 700; letter-spacing: -.01em; margin: var(--space-6) 0 var(--space-3); }
+.analytics-loading { grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+
+.source-compare { display: grid; gap: 2px; }
+.source-compare-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 12px 0; border-bottom: 1px solid var(--border); }
+.source-compare-row:last-child { border-bottom: 0; }
+.source-compare-row b { font-size: 13px; font-weight: 600; display: block; }
+.source-compare-row small { font-size: 12px; color: var(--text-secondary); display: block; margin-top: 2px; }
+
+@media (max-width: 1024px) { .growth-strip { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  .growth-strip { grid-template-columns: 1fr; }
+  .revenue-hero { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-3); text-align: left; }
+}
+
+/* Phase 5.5 — System Health page (reuses analytics-metrics / source-compare / chart-card). */
+.health-inline-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3); }
+.health-inline-stats > div { padding: 12px; border-radius: var(--radius-small); background: var(--surface-subtle); text-align: center; }
+.health-inline-stats b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.health-inline-stats small { font-size: 12px; color: var(--text-secondary); }
+.health-event { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.health-event small { font-size: 12px; color: var(--text-secondary); display: block; }
+.health-event b { font-size: 13px; font-weight: 600; text-transform: capitalize; }
+.analytics-section-title svg { vertical-align: -2px; margin-right: 6px; color: var(--text-secondary); }
+.chart-card .card-heading h3 svg { vertical-align: -2px; margin-right: 5px; color: var(--text-secondary); }
+
+/* Phase 5.5 — Audit log viewer (Settings → Audit Logs). */
+.audit-filters { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.audit-filter { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface); }
+.audit-filter select, .audit-filter input { border: 0; background: transparent; color: var(--text-primary); padding: 8px 4px; font-size: 13px; }
+.audit-filter svg { color: var(--text-secondary); }
+.audit-list { display: grid; gap: 2px; }
+.audit-row { display: grid; grid-template-columns: minmax(150px, auto) 1fr auto; align-items: center; gap: var(--space-3); padding: 12px 0; border-bottom: 1px solid var(--border); }
+.audit-row:last-child { border-bottom: 0; }
+.audit-copy { min-width: 0; }
+.audit-copy b { font-size: 13px; font-weight: 600; display: block; }
+.audit-copy small { font-size: 12px; color: var(--text-secondary); display: block; margin-top: 2px; }
+.audit-row time { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+@media (max-width: 560px) { .audit-row { grid-template-columns: 1fr; gap: 4px; } .audit-row time { grid-row: 1; } }

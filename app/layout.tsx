@@ -9,6 +9,8 @@ import "./product-experience.css";
 import "./conversation-experience.css";
 import "./crm-experience.css";
 import "./business-experience.css";
+import "./train-ava.css";
+import "./onboarding-setup.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export async function generateMetadata(): Promise<Metadata> {

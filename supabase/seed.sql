@@ -27,6 +27,19 @@ insert into public.organizations(id,name,slug,industry,timezone,currency,country
 ('20000000-0000-4000-8000-000000000002','Isolation Test Company','isolation-test-company','testing','America/New_York','USD','US','10000000-0000-4000-8000-000000000005','2026-07-01',now())
 on conflict(id) do update set name=excluded.name,slug=excluded.slug,industry=excluded.industry,updated_at=now();
 
+delete from public.business_availability where organization_id in ('20000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002');
+insert into public.business_availability(organization_id,day_of_week,start_time,end_time) values
+('20000000-0000-4000-8000-000000000001',1,'08:00','17:00'),
+('20000000-0000-4000-8000-000000000001',2,'08:00','17:00'),
+('20000000-0000-4000-8000-000000000001',3,'08:00','17:00'),
+('20000000-0000-4000-8000-000000000001',4,'08:00','17:00'),
+('20000000-0000-4000-8000-000000000001',5,'08:00','15:00'),
+('20000000-0000-4000-8000-000000000002',1,'09:00','17:00'),
+('20000000-0000-4000-8000-000000000002',2,'09:00','17:00'),
+('20000000-0000-4000-8000-000000000002',3,'09:00','17:00'),
+('20000000-0000-4000-8000-000000000002',4,'09:00','17:00'),
+('20000000-0000-4000-8000-000000000002',5,'09:00','17:00');
+
 insert into public.organization_members(id,organization_id,user_id,role,status,joined_at) values
 ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','owner','active','2026-07-01'),
 ('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','manager','active','2026-07-01'),
@@ -129,3 +142,18 @@ insert into public.ai_usage(id,organization_id,conversation_id,message_id,provid
 ('ab000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000002','openai','gpt-4o-mini',186,42,228,0.000044,'completed',842,1,false,'2026-07-16 10:21-05'),
 ('ab000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000002','90000000-0000-4000-8000-000000000006','openai','gpt-4o-mini',204,31,235,0.000040,'completed',731,1,false,'2026-07-16 11:12-05')
 on conflict(id) do update set latency_ms=excluded.latency_ms,status=excluded.status;
+
+update public.organizations set
+  description='A welcoming family dental clinic offering preventive, cosmetic, and urgent care with clear pricing and thoughtful service.',
+  location='Austin, Texas', phone='+1 512 555 0148', website='https://bright-dental.example', industry='Dental care'
+where id='20000000-0000-4000-8000-000000000001';
+
+insert into public.business_faqs(id,organization_id,question,answer,category) values
+('bc000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Do you accept new patients?','Yes. New patient exams start at $149 and include digital X-rays and a care-plan discussion.','Appointments'),
+('bc000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','Do you offer urgent appointments?','Yes. Ava can collect the concern and connect urgent symptoms to the dental team for safe scheduling.','Urgent care')
+on conflict(id) do update set answer=excluded.answer,category=excluded.category;
+
+insert into public.business_policies(id,organization_id,title,content,category) values
+('bd000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Cancellation policy','Appointments may be changed or cancelled without a fee at least 24 hours before the scheduled time.','Cancellation'),
+('bd000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','Clinical advice policy','Ava shares approved clinic information but never diagnoses symptoms. Clinical questions are handed to the dental team.','Safety')
+on conflict(id) do update set content=excluded.content,category=excluded.category;

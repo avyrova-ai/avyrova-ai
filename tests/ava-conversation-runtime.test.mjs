@@ -32,7 +32,7 @@ test("lead intent carries Ava's tool proposal into the structured runtime result
   const runtime = await source("ai/agent/ava-runtime.ts");
   const agent = await source("ai/agent/ava-agent.ts");
 
-  assert.match(agent, /toolPlanner\.decide\(question, context\)/);
+  assert.match(agent, /decisionEngine\.decide\(context, this\.toolRunner\.registry\)/);
   assert.match(runtime, /toolDecision: result\.tool\?\.toolName/);
   assert.match(runtime, /requiresApproval: result\.tool\?\.status === "pending_confirmation"/);
 });

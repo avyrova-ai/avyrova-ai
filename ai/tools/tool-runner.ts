@@ -4,7 +4,7 @@ import type { ToolAuditEntry, ToolAuditSink, ToolCall, ToolExecutionContext, Too
 export class ToolRunner {
   private readonly auditEntries: ToolAuditEntry[] = [];
 
-  constructor(private readonly registry: ToolRegistry, private readonly auditSink?: ToolAuditSink) {}
+  constructor(readonly registry: ToolRegistry, private readonly auditSink?: ToolAuditSink) {}
 
   async run(call: ToolCall, context: ToolExecutionContext): Promise<ToolExecutionResult> {
     const tool = this.registry.get(call.name);

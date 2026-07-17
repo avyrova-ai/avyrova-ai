@@ -22,8 +22,8 @@ test("provider token metadata is stored with safe zero-token defaults", async ()
   const runtime = await source("ai/agent/ava-runtime.ts");
   const usage = await source("ai/usage/usage-service.ts");
 
-  assert.match(runtime, /inputTokens: result\.completion\.usage\?\.inputTokens \?\? 0/);
-  assert.match(runtime, /outputTokens: result\.completion\.usage\?\.outputTokens \?\? 0/);
+  assert.match(runtime, /inputTokens: \(result\.completion\.usage\?\.inputTokens \?\? 0\) \+ decisionUsage\.inputTokens/);
+  assert.match(runtime, /outputTokens: \(result\.completion\.usage\?\.outputTokens \?\? 0\) \+ decisionUsage\.outputTokens/);
   assert.match(usage, /totalTokens = input\.data\.totalTokens \?\? input\.data\.inputTokens \+ input\.data\.outputTokens/);
 });
 

@@ -92,6 +92,14 @@ export interface AvaBusinessContext {
   knowledge?: Array<{ title: string; content: string }>;
 }
 
+export interface AvaMemoryContext {
+  kind: "preference" | "issue" | "fact" | "context";
+  content: string;
+}
+
+export interface AvaBookingSlotContext { startsAt: string; endsAt: string; label: string; }
+export interface AvaPendingBookingContext { serviceName: string; timezone: string; slots: AvaBookingSlotContext[]; }
+
 export interface AvaContext {
   conversationId: string;
   customer: AvaCustomerContext;
@@ -100,6 +108,12 @@ export interface AvaContext {
   lead?: AvaLeadContext;
   appointments: AvaAppointmentContext[];
   rules: AvaConfiguration;
+  /** Durable customer facts loaded from persistent memory. */
+  memories?: AvaMemoryContext[];
+  /** Tool proposed in the previous Ava turn that awaits the customer's confirmation. */
+  pendingToolName?: string;
+  /** Structured availability from the latest successful check_availability turn. */
+  pendingBooking?: AvaPendingBookingContext;
 }
 
 export interface AvaAgentResponse {
@@ -109,5 +123,6 @@ export interface AvaAgentResponse {
   systemPrompt: string;
   knowledge: KnowledgeRetrievalResult;
   tool?: import("./tools/tool-types").ToolExecutionResult;
+  decision?: import("./agent/ava-decision").AvaDecision;
 }
 import type { KnowledgeRetrievalResult } from "./knowledge/knowledge-types";

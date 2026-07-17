@@ -1,9 +1,13 @@
 import { redirect } from "next/navigation";
 import { AlertCircle, FileCode2, MessageSquare, Sparkles } from "lucide-react";
 import { OnboardingForm } from "@/components/onboarding-form";
+import { OnboardingWizard, type OnboardingWizardData } from "@/components/onboarding-wizard";
 import { Badge } from "@/components/ui";
 import { getActiveOrganization, requireUser } from "@/lib/supabase/auth";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
+import { loadWorkspace } from "@/lib/backend/load-workspace";
+import { getWidgetSettingsAction } from "@/actions/widget-settings";
+import { getOnboardingStatusAction } from "@/actions/onboarding";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +24,20 @@ export default async function OnboardingPage() {
   </main>;
   await requireUser();
   const session = await getActiveOrganization();
-  if (session.active) redirect("/dashboard");
-  return <OnboardingForm />;
+  if (!session.active) return <OnboardingForm />;
+
+  // Workspace exists: resume the Ava setup wizard until every required step is complete.
+  const status = await getOnboardingStatusAction();
+  if (status.completedAt) redirect("/dashboard");
+  const [payload, widget] = await Promise.all([loadWorkspace(), getWidgetSettingsAction()]);
+  if (!payload) redirect("/dashboard");
+  const data: OnboardingWizardData = {
+    status,
+    profile: payload.training.profile,
+    services: payload.services.map(service => ({ id: service.id, name: service.name, price: service.price, durationMinutes: service.durationMinutes ?? 60, bookingEnabled: service.bookingEnabled ?? true })),
+    availability: payload.training.availability.map(({ dayOfWeek, startTime, endTime }) => ({ dayOfWeek, startTime, endTime })),
+    knowledge: { faqs: payload.training.faqs.length, policies: payload.training.policies.length, documents: payload.training.documents.length },
+    widget,
+  };
+  return <OnboardingWizard data={data} />;
 }

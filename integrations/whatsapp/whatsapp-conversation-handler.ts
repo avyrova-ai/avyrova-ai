@@ -9,6 +9,10 @@ import type { NormalizedIncomingMessage } from "./webhook-types";
 import { CustomerResolutionService } from "./customer-resolution-service";
 import { AIRateLimitService } from "@/ai/usage/rate-limit-service";
 import { AIUsageService } from "@/ai/usage/usage-service";
+import { CustomerMemoryService } from "@/ai/memory/customer-memory-service";
+import { NotificationService } from "@/src/notifications/notification-service";
+import { AnalyticsEventService } from "@/src/analytics/analytics-events";
+import { AVA_FALLBACK_MESSAGE } from "@/ai/agent/ava-error-handler";
 import { createConfiguredAvaAgent } from "@/ai/server";
 
 export interface WhatsAppConversationResult { organizationId: string; customerId: string; conversationId: string; inboundMessageId: string; avaMessageId?: string; delivered: boolean; deliveryMessageId?: string; handoff: boolean; duplicate?: boolean; }
@@ -25,7 +29,7 @@ export class WhatsAppConversationHandler {
     const { data: duplicate } = await this.admin.from("messages").select("id").eq("organization_id", resolved.organizationId).eq("external_message_id", message.messageId).maybeSingle();
     if (duplicate) return { organizationId: resolved.organizationId, customerId: resolved.customer.id, conversationId: conversation.id, inboundMessageId: duplicate.id, delivered: false, handoff: !conversation.ai_handling_enabled, duplicate: true };
     try {
-      const result = await processIncomingMessage({ organizationId: resolved.organizationId, conversationId: conversation.id, customerId: resolved.customer.id, message: message.text, channel: "whatsapp", provider: message.provider, externalMessageId: message.messageId }, { conversations, messages, rateLimiter, usage: new AIUsageService(context), agent: createConfiguredAvaAgent(undefined,context) });
+      const result = await processIncomingMessage({ organizationId: resolved.organizationId, conversationId: conversation.id, customerId: resolved.customer.id, message: message.text, channel: "whatsapp", provider: message.provider, externalMessageId: message.messageId }, { conversations, messages, rateLimiter, usage: new AIUsageService(context), agent: createConfiguredAvaAgent(undefined,context), notifications: new NotificationService(context), customerMemory: new CustomerMemoryService(context), analyticsEvents: new AnalyticsEventService(context) });
       const inbound = await this.findInbound(resolved.organizationId, message.messageId);
       if (!result.response || (result.state === "handoff" && !result.metadata.fallback)) return { organizationId: resolved.organizationId, customerId: resolved.customer.id, conversationId: conversation.id, inboundMessageId: inbound, avaMessageId: result.metadata.messageId || undefined, delivered: false, handoff: result.state === "handoff" };
       const delivery = await this.whatsapp.sendMessage({ phoneNumber: message.phoneNumber, message: result.response });
@@ -33,7 +37,7 @@ export class WhatsAppConversationHandler {
       return { organizationId: resolved.organizationId, customerId: resolved.customer.id, conversationId: conversation.id, inboundMessageId: inbound, avaMessageId: result.metadata.messageId, delivered: delivery.success, deliveryMessageId: delivery.messageId, handoff: result.state === "handoff" };
     } catch {
       const inbound = await this.findInbound(resolved.organizationId, message.messageId);
-      const fallback = "I am having trouble processing this. Let me connect you with our team.";
+      const fallback = AVA_FALLBACK_MESSAGE;
       await conversations.updateAvaState({ organizationId: resolved.organizationId, conversationId: conversation.id, customerId: resolved.customer.id }, "handoff");
       const saved = await messages.saveAvaMessage({ organizationId: resolved.organizationId, conversationId: conversation.id, customerId: resolved.customer.id, body: fallback, metadata: { channel: "whatsapp", provider: message.provider, fallback: true } });
       const delivery = await this.whatsapp.sendMessage({ phoneNumber: message.phoneNumber, message: fallback });

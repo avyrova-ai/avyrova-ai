@@ -42,6 +42,7 @@ export type Database = {
       appointments: {
         Row: {
           assigned_to: string | null
+          booked_by: string
           created_at: string
           customer_id: string
           ends_at: string
@@ -50,12 +51,14 @@ export type Database = {
           notes: string | null
           organization_id: string
           service_id: string
+          source: string
           starts_at: string
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
         }
         Insert: {
           assigned_to?: string | null
+          booked_by?: string
           created_at?: string
           customer_id: string
           ends_at: string
@@ -64,12 +67,14 @@ export type Database = {
           notes?: string | null
           organization_id: string
           service_id: string
+          source?: string
           starts_at: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
         }
         Update: {
           assigned_to?: string | null
+          booked_by?: string
           created_at?: string
           customer_id?: string
           ends_at?: string
@@ -78,6 +83,7 @@ export type Database = {
           notes?: string | null
           organization_id?: string
           service_id?: string
+          source?: string
           starts_at?: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
@@ -155,6 +161,7 @@ export type Database = {
       }
       ai_usage: {
         Row: {
+          action_selected: string | null
           attempt_count: number
           conversation_id: string | null
           created_at: string
@@ -163,6 +170,7 @@ export type Database = {
           fallback_used: boolean
           id: string
           input_tokens: number
+          intent: string | null
           latency_ms: number
           message_id: string | null
           model: string
@@ -170,9 +178,11 @@ export type Database = {
           output_tokens: number
           provider: string
           status: string
+          tool_called: string | null
           total_tokens: number
         }
         Insert: {
+          action_selected?: string | null
           attempt_count?: number
           conversation_id?: string | null
           created_at?: string
@@ -181,6 +191,7 @@ export type Database = {
           fallback_used?: boolean
           id?: string
           input_tokens?: number
+          intent?: string | null
           latency_ms?: number
           message_id?: string | null
           model: string
@@ -188,9 +199,11 @@ export type Database = {
           output_tokens?: number
           provider: string
           status?: string
+          tool_called?: string | null
           total_tokens?: number
         }
         Update: {
+          action_selected?: string | null
           attempt_count?: number
           conversation_id?: string | null
           created_at?: string
@@ -199,6 +212,7 @@ export type Database = {
           fallback_used?: boolean
           id?: string
           input_tokens?: number
+          intent?: string | null
           latency_ms?: number
           message_id?: string | null
           model?: string
@@ -206,6 +220,7 @@ export type Database = {
           output_tokens?: number
           provider?: string
           status?: string
+          tool_called?: string | null
           total_tokens?: number
         }
         Relationships: [
@@ -264,6 +279,79 @@ export type Database = {
           },
         ]
       }
+      blocked_times: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          organization_id: string
+          reason: string
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          organization_id: string
+          reason?: string
+          starts_at: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          organization_id?: string
+          reason?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocked_times_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_availability: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          id: string
+          organization_id: string
+          start_time: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          id?: string
+          organization_id: string
+          start_time: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          organization_id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_availability_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           ai_handling_enabled: boolean
@@ -274,6 +362,7 @@ export type Database = {
           id: string
           last_message_at: string
           organization_id: string
+          priority: string
           resolved_at: string | null
           status: Database["public"]["Enums"]["conversation_status"]
           unread_count: number
@@ -288,6 +377,7 @@ export type Database = {
           id?: string
           last_message_at?: string
           organization_id: string
+          priority?: string
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           unread_count?: number
@@ -302,6 +392,7 @@ export type Database = {
           id?: string
           last_message_at?: string
           organization_id?: string
+          priority?: string
           resolved_at?: string | null
           status?: Database["public"]["Enums"]["conversation_status"]
           unread_count?: number
@@ -330,11 +421,15 @@ export type Database = {
           email: string | null
           full_name: string
           id: string
+          identified_at: string | null
           last_contact_at: string | null
           lifetime_value: number
           location: string | null
+          normalized_email: string | null
+          normalized_phone: string | null
           organization_id: string
           phone: string | null
+          public_id: string
           preferred_channel: string | null
           status: string
           tags: string[]
@@ -345,11 +440,15 @@ export type Database = {
           email?: string | null
           full_name: string
           id?: string
+          identified_at?: string | null
           last_contact_at?: string | null
           lifetime_value?: number
           location?: string | null
+          normalized_email?: string | null
+          normalized_phone?: string | null
           organization_id: string
           phone?: string | null
+          public_id?: string
           preferred_channel?: string | null
           status?: string
           tags?: string[]
@@ -360,11 +459,15 @@ export type Database = {
           email?: string | null
           full_name?: string
           id?: string
+          identified_at?: string | null
           last_contact_at?: string | null
           lifetime_value?: number
           location?: string | null
+          normalized_email?: string | null
+          normalized_phone?: string | null
           organization_id?: string
           phone?: string | null
+          public_id?: string
           preferred_channel?: string | null
           status?: string
           tags?: string[]
@@ -379,6 +482,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      customer_memories: {
+        Row: {
+          content: string
+          conversation_id: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          kind: string
+          organization_id: string
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          content: string
+          conversation_id?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          kind: string
+          organization_id: string
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          kind?: string
+          organization_id?: string
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_memories_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_memories_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_faqs: {
+        Row: { active: boolean; answer: string; category: string; created_at: string; id: string; organization_id: string; question: string; updated_at: string }
+        Insert: { active?: boolean; answer: string; category?: string; created_at?: string; id?: string; organization_id: string; question: string; updated_at?: string }
+        Update: { active?: boolean; answer?: string; category?: string; created_at?: string; id?: string; organization_id?: string; question?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "business_faqs_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] }]
+      }
+      business_policies: {
+        Row: { active: boolean; category: string; content: string; created_at: string; id: string; organization_id: string; title: string; updated_at: string }
+        Insert: { active?: boolean; category?: string; content: string; created_at?: string; id?: string; organization_id: string; title: string; updated_at?: string }
+        Update: { active?: boolean; category?: string; content?: string; created_at?: string; id?: string; organization_id?: string; title?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "business_policies_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] }]
       }
       faqs: {
         Row: {
@@ -571,6 +737,95 @@ export type Database = {
           },
         ]
       }
+      knowledge_chunks: {
+        Row: {
+          chunk_index: number
+          content: string
+          created_at: string
+          document_id: string
+          id: string
+          metadata: Json
+          organization_id: string
+        }
+        Insert: {
+          chunk_index: number
+          content: string
+          created_at?: string
+          document_id: string
+          id?: string
+          metadata?: Json
+          organization_id: string
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          created_at?: string
+          document_id?: string
+          id?: string
+          metadata?: Json
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "knowledge_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "knowledge_chunks_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      knowledge_documents: {
+        Row: {
+          active: boolean
+          category: string
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organization_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          content: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organization_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           assigned_to: string | null
@@ -580,6 +835,9 @@ export type Database = {
           id: string
           notes: string | null
           organization_id: string
+          qualification: Json
+          qualified_at: string | null
+          score: number
           service_id: string | null
           source: string
           status: Database["public"]["Enums"]["lead_status"]
@@ -593,6 +851,9 @@ export type Database = {
           id?: string
           notes?: string | null
           organization_id: string
+          qualification?: Json
+          qualified_at?: string | null
+          score?: number
           service_id?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
@@ -606,6 +867,9 @@ export type Database = {
           id?: string
           notes?: string | null
           organization_id?: string
+          qualification?: Json
+          qualified_at?: string | null
+          score?: number
           service_id?: string | null
           source?: string
           status?: Database["public"]["Enums"]["lead_status"]
@@ -736,6 +1000,41 @@ export type Database = {
           },
         ]
       }
+      onboarding_status: {
+        Row: {
+          completed_at: string | null
+          completed_steps: string[]
+          created_at: string
+          current_step: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_steps?: string[]
+          created_at?: string
+          current_step?: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_steps?: string[]
+          created_at?: string
+          current_step?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_status_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           id: string
@@ -832,6 +1131,11 @@ export type Database = {
           currency: string
           id: string
           industry: string
+          description: string
+          location: string
+          phone: string | null
+          public_id: string
+          website: string | null
           logo_url: string | null
           name: string
           slug: string
@@ -845,6 +1149,11 @@ export type Database = {
           currency?: string
           id?: string
           industry?: string
+          description?: string
+          location?: string
+          phone?: string | null
+          public_id?: string
+          website?: string | null
           logo_url?: string | null
           name: string
           slug: string
@@ -858,6 +1167,11 @@ export type Database = {
           currency?: string
           id?: string
           industry?: string
+          description?: string
+          location?: string
+          phone?: string | null
+          public_id?: string
+          website?: string | null
           logo_url?: string | null
           name?: string
           slug?: string
@@ -1138,6 +1452,20 @@ export type Database = {
     }
     Functions: {
       accept_team_invitation: { Args: { p_token: string }; Returns: string }
+      book_ava_appointment: {
+        Args: {
+          p_conversation_id: string
+          p_customer_id: string
+          p_organization_id: string
+          p_service_id: string
+          p_starts_at: string
+        }
+        Returns: {
+          appointment_id: string
+          ends_at: string
+          lead_id: string | null
+        }[]
+      }
       ai_conversation_session_counted: {
         Args: { p_conversation_id: string; p_organization_id: string }
         Returns: boolean
@@ -1195,6 +1523,26 @@ export type Database = {
         Args: { p_end: string; p_organization_id: string; p_start: string }
         Returns: Json
       }
+      get_revenue_analytics: {
+        Args: { p_end: string; p_organization_id: string; p_start: string }
+        Returns: Json
+      }
+      get_conversation_quality: {
+        Args: { p_end: string; p_organization_id: string; p_start: string }
+        Returns: Json
+      }
+      get_system_health: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
+      get_usage_summary: {
+        Args: { p_end: string; p_organization_id: string; p_start: string }
+        Returns: Json
+      }
+      replace_business_availability: {
+        Args: { p_organization_id: string; p_windows: Json }
+        Returns: undefined
+      }
       write_audit_log: {
         Args: {
           p_action: string
@@ -1213,7 +1561,7 @@ export type Database = {
       conversation_status: "open" | "resolved"
       cycle_status: "active" | "closed"
       integration_status: "disconnected" | "connected" | "error"
-      lead_status: "new" | "qualified" | "contacted" | "converted" | "lost"
+      lead_status: "new" | "qualified" | "booked" | "contacted" | "converted" | "lost"
       member_status: "active" | "invited" | "suspended"
       organization_role: "owner" | "admin" | "manager" | "agent" | "viewer"
       sender_type: "customer" | "ai" | "human" | "system"
@@ -1353,7 +1701,7 @@ export const Constants = {
       conversation_status: ["open", "resolved"],
       cycle_status: ["active", "closed"],
       integration_status: ["disconnected", "connected", "error"],
-      lead_status: ["new", "qualified", "contacted", "converted", "lost"],
+      lead_status: ["new", "qualified", "booked", "contacted", "converted", "lost"],
       member_status: ["active", "invited", "suspended"],
       organization_role: ["owner", "admin", "manager", "agent", "viewer"],
       sender_type: ["customer", "ai", "human", "system"],

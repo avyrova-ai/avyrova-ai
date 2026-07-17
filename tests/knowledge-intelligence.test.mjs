@@ -31,8 +31,8 @@ test("Ava injects retrieved knowledge into its system prompt before provider gen
   const prompt = await source("ai/prompts/ava-system.ts");
 
   assert.match(agent, /knowledgeRetriever\.retrieve\(question, context\.business\)/);
-  assert.match(agent, /buildAvaSystemPrompt\(context, knowledge, tool\)/);
-  assert.match(agent, /systemPrompt, knowledge/);
+  assert.match(agent, /buildAvaSystemPrompt\(context, knowledge, tool, decision\)/);
+  assert.match(agent, /systemPrompt: prepared\.systemPrompt, knowledge: prepared\.knowledge/);
   assert.match(prompt, /No relevant verified knowledge was found for this question/);
 });
 
