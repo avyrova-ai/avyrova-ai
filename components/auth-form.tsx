@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowRight, Check, CheckCircle2, LoaderCircle, LockKeyhole, Mail, MailCheck, MessageSquare, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import type { AuthState } from "@/actions/auth";
 import { Badge, Button, Field, Input } from "@/components/ui";
+import { ThemeToggle } from "@/components/app-shell";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
 type AuthAction = (state: AuthState, formData: FormData) => Promise<AuthState>;
@@ -32,6 +33,7 @@ export function AuthForm({ mode, action, next }: { mode: Mode; action: AuthActio
   const showSuccess = Boolean(state?.success);
 
   return <main className="auth-page">
+    <span className="auth-theme-toggle"><ThemeToggle /></span>
     <AuthBrand />
     <section className="auth-panel">
       <div className="auth-mobile-brand"><BrandMark /></div>

@@ -1,20 +1,31 @@
+/* Theme switching: the app supports light and dark themes via CSS color-scheme.
+   - No data-theme attribute → follow the OS preference (light dark).
+   - data-theme="light" / "dark" → explicit user choice, persisted in localStorage.
+   Every color below (and throughout the stylesheets) uses light-dark(), so the
+   whole palette resolves from color-scheme alone. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
 :root {
-  /* Brand and semantic color tokens */
-  --avy-green: #00a86b;
-  --avy-green-dark: #007a4d;
-  --background: #f8faf9;
-  --surface: #ffffff;
-  --border: #e8ecea;
-  --text-primary: #111827;
-  --text-secondary: #64748b;
+  /* Brand and semantic color tokens.
+     Dark values are a designed palette (deep green-tinted charcoal, elevated
+     surfaces, brighter brand green for contrast) — not a naive inversion. */
+  --avy-green: light-dark(#00a86b, #00c07d);
+  --avy-green-dark: light-dark(#007a4d, #00a86b);
+  --background: light-dark(#f8faf9, #0b100e);
+  --surface: light-dark(#ffffff, #121815);
+  --border: light-dark(#e8ecea, #242e29);
+  --text-primary: light-dark(#111827, #e9eeeb);
+  --text-secondary: light-dark(#64748b, #96a69d);
 
   /* Supporting semantic colors */
-  --surface-subtle: #f3f7f5;
-  --surface-accent: #ecfdf3;
-  --focus-ring: rgba(0, 168, 107, .24);
-  --danger: #d92d20;
-  --warning: #b54708;
-  --info: #175cd3;
+  --surface-subtle: light-dark(#f3f7f5, #1a221e);
+  --surface-accent: light-dark(#ecfdf3, #14251c);
+  --focus-ring: light-dark(rgba(0, 168, 107, .24), rgba(0, 192, 125, .38));
+  --danger: light-dark(#d92d20, #f97066);
+  --warning: light-dark(#b54708, #fdb022);
+  --info: light-dark(#175cd3, #84caff);
 
   /* 4px spacing scale */
   --space-1: 4px;
@@ -46,8 +57,8 @@
   --text-secondary-size: 14px;
 
   /* Elevation and motion */
-  --shadow-surface: 0 1px 2px rgba(17, 24, 39, .03), 0 8px 24px rgba(17, 24, 39, .045);
-  --shadow-floating: 0 18px 48px rgba(17, 24, 39, .12);
+  --shadow-surface: 0 1px 2px light-dark(rgba(17, 24, 39, .03), rgba(0, 0, 0, .32)), 0 8px 24px light-dark(rgba(17, 24, 39, .045), rgba(0, 0, 0, .38));
+  --shadow-floating: light-dark(0 18px 48px rgba(17, 24, 39, .12), 0 18px 48px rgba(0, 0, 0, .55));
   --duration-fast: 150ms;
   --duration-base: 180ms;
   --ease-standard: cubic-bezier(.2, .8, .2, 1);

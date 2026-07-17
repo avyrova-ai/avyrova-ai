@@ -53,3 +53,14 @@ test("human handoff disables Ava handling through the conversation service", asy
   assert.match(conversations, /state === "handoff"/);
   assert.match(conversations, /ai_handling_enabled: false/);
 });
+
+test("conversation ownership is persisted and inbound actions derive the tenant server-side", async () => {
+  const actions = await source("actions/data.ts");
+  const page = await source("components/conversations-page.tsx");
+
+  assert.match(actions, /setConversationAvaHandlingAction/);
+  assert.match(actions, /ai_handling_enabled:parsed\.data\.enabled/);
+  assert.match(actions, /assigned_to:parsed\.data\.enabled\?null:user\.id/);
+  assert.match(actions, /processIncomingMessageAction[\s\S]*?repositoryContext\(\)[\s\S]*?processIncomingMessage/);
+  assert.match(page, /await setConversationAvaHandlingAction\(selected\.id, selected\.customerId, aiActive\)/);
+});

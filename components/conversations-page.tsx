@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, AtSign, Bot, CalendarCheck, CheckCircle2, ChevronDown, ChevronRight,
   CircleDollarSign, Clock3, Copy, FileText, Link2, MapPin, MessageCircle,
   PanelRightClose, PanelRightOpen, Paperclip, Search, Send, Smile, Sparkles,
   UserCheck, UserRound, XCircle,
 } from "lucide-react";
-import { sendMessageAction, updateLeadAction } from "@/actions/data";
+import { createConversationAction, sendMessageAction, setConversationAvaHandlingAction, updateLeadAction } from "@/actions/data";
 import { Avatar, Badge, Button, EmptyState, Field, Modal, PageHeader } from "@/components/ui";
 import { useAppStore } from "@/store/app-store";
 import type { Channel, Conversation, Status } from "@/types";
@@ -35,6 +35,7 @@ export function ConversationsPage() {
   const appointments = useAppStore(s => s.appointments);
   const services = useAppStore(s => s.services);
   const params = useSearchParams();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<InboxFilter>("All");
   const [sort, setSort] = useState<InboxSort>("Recent activity");
@@ -100,7 +101,31 @@ export function ConversationsPage() {
   const internalNotes = useMemo(() => selected ? selected.messages.filter(item => item.sender === "system" && item.text.startsWith("Internal note:")) : [], [selected]);
   const lastMessage = selected?.messages[selected.messages.length - 1];
 
-  if (!selected) return <div className="conversation-empty-page"><EmptyState icon={<MessageCircle size={22}/>} title="No conversations yet" body="When customers message your business, Ava will handle conversations here." action={<Button onClick={() => setNewOpen(true)}>Start a conversation</Button>}/></div>;
+  const createConversation = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const lead = leads.find(item => item.id === values.get("lead"));
+    if (!lead) {
+      notify("Choose a customer before starting a conversation", "error");
+      return;
+    }
+    try {
+      const channel = values.get("channel") as Channel;
+      const row = backend ? await createConversationAction({ customer_id: lead.customerId, channel: channel.toLowerCase() }) : null;
+      const id = row?.id ?? crypto.randomUUID();
+      const item: Conversation = { id, customerId: lead.customerId, name: lead.name, initials: lead.name.split(" ").map(part => part[0]).join(""), email: lead.email, phone: lead.phone, location: lead.location, service: lead.service, leadStatus: lead.status, estimatedValue: lead.value, assignee: lead.assignee, summary: `New ${lead.service.toLowerCase()} conversation started by the team.`, tags: ["New"], preview: "Conversation started", time: "Now", channel, unread: 0, online: false, status: "Open", aiActive: false, messages: [{ id: `${id}-system`, sender: "system", text: "Conversation started by Ali Raza", time: "Now" }] };
+      addConversation(item);
+      setNewOpen(false);
+      setMobileChat(true);
+      router.push(`/conversations?selected=${id}`);
+      notify("Conversation created");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Unable to create conversation", "error");
+    }
+  };
+  const newConversationDialog = <Modal open={newOpen} onClose={() => setNewOpen(false)} title="New conversation"><form className="form-grid" onSubmit={createConversation}><Field label="Customer"><select name="lead">{leads.map(lead => <option value={lead.id} key={lead.id}>{lead.name} · {lead.service}</option>)}</select></Field><Field label="Channel"><select name="channel"><option>WhatsApp</option><option>Website</option><option>Instagram</option><option>Messenger</option></select></Field><Button type="submit">Start conversation</Button></form></Modal>;
+
+  if (!selected) return <><div className="conversation-empty-page"><EmptyState icon={<MessageCircle size={22}/>} title="No conversations yet" body="When customers message your business, Ava will handle conversations here." action={<Button onClick={() => setNewOpen(true)}>Start a conversation</Button>}/></div>{newConversationDialog}</>;
 
   const firstName = selected.name.split(" ")[0];
   const isPriority = selected.tags.includes("Urgent");
@@ -136,25 +161,17 @@ export function ConversationsPage() {
       notify(`Lead status changed to ${status}`);
     } catch (error) { notify(error instanceof Error ? error.message : "Unable to update lead", "error"); }
   };
-  const toggleAva = () => {
+  const toggleAva = async () => {
     const aiActive = !selected.aiActive;
-    updateConversation(selected.id, { aiActive });
-    addMessage(selected.id, "system", aiActive ? "Conversation returned to Ava" : "Ali Raza took over from Ava");
-    notify(aiActive ? "Conversation returned to Ava" : "You have taken over from Ava");
+    try {
+      if (backend) await setConversationAvaHandlingAction(selected.id, selected.customerId, aiActive);
+      updateConversation(selected.id, { aiActive });
+      addMessage(selected.id, "system", aiActive ? "Conversation returned to Ava" : "Ali Raza took over from Ava");
+      notify(aiActive ? "Conversation returned to Ava" : "You have taken over from Ava");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Unable to change conversation ownership", "error");
+    }
   };
-  const createConversation = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const lead = leads.find(item => item.id === values.get("lead"));
-    if (!lead) return;
-    const id = crypto.randomUUID();
-    const item: Conversation = { id, customerId: lead.customerId, name: lead.name, initials: lead.name.split(" ").map(part => part[0]).join(""), email: lead.email, phone: lead.phone, location: lead.location, service: lead.service, leadStatus: lead.status, estimatedValue: lead.value, assignee: lead.assignee, summary: `New ${lead.service.toLowerCase()} conversation started by the team.`, tags: ["New"], preview: "Conversation started", time: "Now", channel: values.get("channel") as Channel, unread: 0, online: false, status: "Open", aiActive: false, messages: [{ id: `${id}-system`, sender: "system", text: "Conversation started by Ali Raza", time: "Now" }] };
-    addConversation(item);
-    setNewOpen(false);
-    setMobileChat(true);
-    notify("Conversation created");
-  };
-
   return <div className={`messaging-shell conversation-workspace ${mobileChat ? "mobile-chat-open" : ""} ${detailsOpen ? "details-open" : "details-collapsed"}`}>
     <aside className="conversation-column" aria-label="Conversation inbox">
       <div className="inbox-heading">
@@ -279,6 +296,6 @@ export function ConversationsPage() {
     <Modal open={noteOpen} onClose={() => setNoteOpen(false)} title="Add internal note"><form className="form-grid" onSubmit={event => { event.preventDefault(); const text = String(new FormData(event.currentTarget).get("note")); addMessage(selected.id, "system", `Internal note: ${text}`); notify("Internal note added"); setNoteOpen(false); }}><Field label="Note"><textarea name="note" rows={5} required placeholder="Visible only to your team"/></Field><div className="modal-actions"><Button variant="secondary" type="button" onClick={() => setNoteOpen(false)}>Cancel</Button><Button type="submit">Add note</Button></div></form></Modal>
     <Modal open={appointmentOpen} onClose={() => setAppointmentOpen(false)} title={`Book appointment for ${selected.name}`}><form className="form-grid" onSubmit={event => { event.preventDefault(); const values = new FormData(event.currentTarget); const service = services.find(item => item.name === selected.service); addAppointment({ id: crypto.randomUUID(), customerId: selected.customerId, serviceId: service?.id ?? "custom-service", customer: selected.name, service: selected.service, date: String(values.get("date")), time: String(values.get("time")), duration: "1h", durationMinutes: 60, location: selected.location, technician: String(values.get("technician")), status: "Confirmed" }); notify("Appointment booked"); setAppointmentOpen(false); }}><Field label="Date"><input name="date" type="date" defaultValue="2026-07-18" required/></Field><Field label="Time"><input name="time" type="time" defaultValue="13:00" required/></Field><Field label="Technician"><select name="technician"><option>Omar Khan</option><option>Sam Reed</option><option>Maya Singh</option></select></Field><Button type="submit">Book appointment</Button></form></Modal>
     <Modal open={assignOpen} onClose={() => setAssignOpen(false)} title="Assign conversation"><div className="form-grid">{["Ali Raza", "Sofia Chen", "Omar Khan"].map(name => <Button variant={selected.assignee === name ? "primary" : "secondary"} key={name} onClick={() => { updateConversation(selected.id, { assignee: name }); setAssignOpen(false); notify(`Assigned to ${name}`); }}>{name}</Button>)}</div></Modal>
-    <Modal open={newOpen} onClose={() => setNewOpen(false)} title="New conversation"><form className="form-grid" onSubmit={createConversation}><Field label="Customer"><select name="lead">{leads.map(lead => <option value={lead.id} key={lead.id}>{lead.name} · {lead.service}</option>)}</select></Field><Field label="Channel"><select name="channel"><option>WhatsApp</option><option>Website</option><option>Instagram</option><option>Messenger</option></select></Field><Button type="submit">Start conversation</Button></form></Modal>
+    {newConversationDialog}
   </div>;
 }

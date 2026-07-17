@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarCheck, CheckCircle2, ChevronDown,
-  CircleDollarSign, Contact, Download, Edit3, FileText, Filter, LayoutGrid, List,
-  Mail, MessageSquare, MoreHorizontal, Phone, Plus, Search, Sparkles, Trash2,
+  ArrowRight, ArrowUpRight, CalendarCheck, CheckCircle2, ChevronDown,
+  CircleDollarSign, Contact, Download, Edit3, FileText, LayoutGrid, List,
+  MessageSquare, MoreHorizontal, Plus, Search, Trash2,
   TrendingUp, UserCheck, UserPlus, Users,
 } from "lucide-react";
 import { createCustomerAction, deleteCustomerAction, updateCustomerAction, updateLeadAction } from "@/actions/data";

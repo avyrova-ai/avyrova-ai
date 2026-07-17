@@ -44,7 +44,7 @@ The `consume_ai_conversation_allowance` RPC atomically records an organization-s
 
 ## Auth and workspace flow
 
-Supabase Auth sessions are stored in HTTP cookies through `@supabase/ssr`. `proxy.ts` refreshes credentials and protects product routes. Server Components and actions independently resolve the current user and active organization; authorization never trusts a client-supplied organization alone. New users confirm email, finish onboarding, and create their first workspace through the `create_workspace` RPC. Workspace switching first clears client tenant state, validates membership on the server, changes the HTTP-only workspace hint, and reloads scoped data.
+Supabase Auth sessions are stored in HTTP cookies through `@supabase/ssr`. The Edge `middleware.ts` entry point delegates to `lib/supabase/proxy.ts` to refresh credentials and protect product routes. Server Components and actions independently resolve the current user and active organization; authorization never trusts a client-supplied organization alone. New users confirm email, finish onboarding, and create their first workspace through the `create_workspace` RPC. Workspace switching first clears client tenant state, validates membership on the server, changes the HTTP-only workspace hint, and reloads scoped data.
 
 ## Verification
 
@@ -84,6 +84,18 @@ Required platform variables:
 - `META_WHATSAPP_TOKEN` and `META_PHONE_NUMBER_ID` when using a production Meta transport
 
 Only the Supabase URL and anon key are public. AI keys, the service-role key, Meta tokens, verification token, and app secret must remain server-only. Production webhook POST requests require a valid `X-Hub-Signature-256`; unsigned mock events are accepted only outside production when no app secret is configured.
+
+For Cloudflare Workers, provide `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the build environment because Next.js inlines public variables into browser code. Store server-only values as encrypted Worker secrets and set `AI_PROVIDER` as a Worker variable. Never add a `NEXT_PUBLIC_` prefix to an AI or service-role key.
+
+```bash
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npm run typecheck
+npm run build
+npm run cloudflare:build
+```
+
+Use `OPENAI_API_KEY` instead of `GROQ_API_KEY` when `AI_PROVIDER=openai`. The generated `.open-next` bundle is ignored by Git.
 
 For a hosted project, link and push the schema with `npx supabase login`, `npx supabase link --project-ref <ref>`, and `npx supabase db push`, then run the seed only in a disposable development project. Review Database and Auth Security Advisors after every schema or Auth configuration change. The CLI cannot run those advisors without a linked hosted project, so findings from the target project must be resolved before production launch. Storage creates private `organization-assets` and `avatars` buckets with a 2 MB limit, image-only MIME allow-list, tenant/user folder ownership, signed previews, and server-validated uploads. Avatar reads are limited to the owner or users sharing an active workspace.
 

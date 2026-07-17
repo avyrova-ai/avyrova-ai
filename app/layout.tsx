@@ -25,4 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image", title: "Avyrova · AI Receptionist", description: "Every lead answered. Every opportunity captured.", images: [`${origin}/og.png`] },
   };
 }
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en" className={inter.variable}><body>{children}<ToastProvider/></body></html>; }
+const themeInitScript = `try{var t=localStorage.getItem("avyrova:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <body><script dangerouslySetInnerHTML={{ __html: themeInitScript }} />{children}<ToastProvider/></body>
+  </html>;
+}

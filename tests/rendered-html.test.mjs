@@ -29,7 +29,7 @@ async function sourceFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
-    if (["node_modules","dist",".git",".vinext"].includes(entry.name)) continue;
+    if (["node_modules","dist",".git",".next",".open-next",".vinext",".wrangler"].includes(entry.name)) continue;
     const url = new URL(`${entry.name}${entry.isDirectory()?"/":""}`, directory);
     if (entry.isDirectory()) files.push(...await sourceFiles(url));
     else if (/\.(?:ts|tsx|md|json)$/.test(entry.name) && entry.name !== "package-lock.json") files.push(url);
