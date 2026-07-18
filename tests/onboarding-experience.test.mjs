@@ -70,7 +70,7 @@ test("wizard reuses existing training, booking, knowledge, and widget systems", 
 test("onboarding route resumes incomplete setup and redirects completed workspaces", async () => {
   const page = await read("app/onboarding/page.tsx");
   assert.match(page, /getOnboardingStatusAction\(\)/);
-  assert.match(page, /if \(status\.completedAt\) redirect\("\/dashboard"\)/);
+  assert.match(page, /if \(status\.completedAt && celebrate !== "1"\) redirect\("\/dashboard"\)/);
   assert.match(page, /OnboardingWizard/);
   assert.match(page, /OnboardingForm/);
   const workspace = await read("actions/workspace.ts");

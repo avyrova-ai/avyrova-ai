@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bot, BookOpen, BriefcaseBusiness, CalendarClock, Check, Copy, FileText, Globe2, HelpCircle, MessageSquare, PartyPopper, Plus, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { Badge, Button, Card, Input } from "@/components/ui";
-import { ONBOARDING_STEPS, onboardingProgress, type OnboardingStatus, type OnboardingStep } from "@/lib/onboarding";
+import { ONBOARDING_STEPS, REQUIRED_ONBOARDING_STEPS, onboardingProgress, type OnboardingStatus, type OnboardingStep } from "@/lib/onboarding";
 import { completeOnboardingStepAction, setOnboardingStepAction } from "@/actions/onboarding";
 import { replaceBusinessAvailabilityAction, saveBusinessFaqAction, saveBusinessPolicyAction, saveBusinessProfileAction, testAvaTrainingAction } from "@/actions/train-ava";
 import { createServiceAction } from "@/actions/data";
@@ -44,13 +44,25 @@ export function OnboardingWizard({ data }: { data: OnboardingWizardData }) {
   const progress = onboardingProgress(status);
   const stepIndex = ONBOARDING_STEPS.indexOf(step);
 
+  // Completing the last remaining required step triggers a server rerender of
+  // /onboarding, which redirects completed workspaces to the dashboard. Stage the
+  // celebrate flag in the URL ahead of time so that rerender shows 🎉 instead.
+  const remainingRequired = REQUIRED_ONBOARDING_STEPS.filter(required => !status.completedSteps.includes(required));
+  const finalRequiredStep = remainingRequired.length === 1 ? remainingRequired[0] : null;
+  useEffect(() => {
+    if (finalRequiredStep && finalRequiredStep === step) router.replace("/onboarding?celebrate=1", { scroll: false });
+  }, [finalRequiredStep, step, router]);
+
   const goTo = (target: OnboardingStep) => { setStep(target); start(async () => { try { setStatus(await setOnboardingStepAction(target)); } catch { /* navigation persistence is best-effort */ } }); };
   const complete = (completed: OnboardingStep) => start(async () => {
     try {
       const next = await completeOnboardingStepAction(completed);
-      setStatus(next); router.refresh();
-      if (next.completedAt) setCelebrating(true);
-      else setStep((ONBOARDING_STEPS as readonly string[]).includes(next.currentStep) ? next.currentStep as OnboardingStep : "widget_setup");
+      setStatus(next);
+      // Refreshing after completion would rerun the server page, which redirects
+      // to the dashboard and skips the celebration screen.
+      if (next.completedAt) { setCelebrating(true); return; }
+      router.refresh();
+      setStep((ONBOARDING_STEPS as readonly string[]).includes(next.currentStep) ? next.currentStep as OnboardingStep : "widget_setup");
     } catch (error) { notify(errorMessage(error), "error"); }
   });
 

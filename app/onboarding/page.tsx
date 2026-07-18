@@ -11,7 +11,7 @@ import { getOnboardingStatusAction } from "@/actions/onboarding";
 
 export const dynamic = "force-dynamic";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ celebrate?: string }> }) {
   if (!hasSupabaseEnv()) return <main className="onboarding-page setup-required-page">
     <header className="onboarding-topbar"><div className="auth-logo"><span className="logo-mark"><MessageSquare size={19} /><Sparkles size={10} /></span><span><b>Avyrova</b><small>Workspace setup</small></span></div></header>
     <section className="setup-required-card">
@@ -27,8 +27,11 @@ export default async function OnboardingPage() {
   if (!session.active) return <OnboardingForm />;
 
   // Workspace exists: resume the Ava setup wizard until every required step is complete.
+  // The wizard swaps in ?celebrate=1 before the final step so the action's server
+  // rerender shows the celebration screen instead of redirecting mid-completion.
   const status = await getOnboardingStatusAction();
-  if (status.completedAt) redirect("/dashboard");
+  const { celebrate } = await searchParams;
+  if (status.completedAt && celebrate !== "1") redirect("/dashboard");
   const [payload, widget] = await Promise.all([loadWorkspace(), getWidgetSettingsAction()]);
   if (!payload) redirect("/dashboard");
   const data: OnboardingWizardData = {
