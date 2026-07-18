@@ -7,6 +7,9 @@
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	"vars": {
+		"AI_PROVIDER": "groq"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
