@@ -1535,6 +1535,16 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      get_system_health_dashboard: {
+        Args: {
+          p_organization_id: string
+          p_quality_end: string
+          p_quality_start: string
+          p_usage_end: string
+          p_usage_start: string
+        }
+        Returns: Json
+      }
       get_usage_summary: {
         Args: { p_end: string; p_organization_id: string; p_start: string }
         Returns: Json

@@ -29,6 +29,44 @@ export interface WorkspacePayload {
   };
 }
 
+/**
+ * Minimal authenticated shell for operational pages that load their own
+ * aggregates. It reuses the membership query already required for auth and
+ * avoids serializing the complete CRM workspace into the initial response.
+ */
+async function loadWorkspaceShellUncached(): Promise<WorkspacePayload | null> {
+  const session = await getActiveOrganization();
+  if (!session.active) return null;
+  const organization = session.active.organizations;
+  const activeOrganization = Array.isArray(organization) ? organization[0] : organization;
+  const userName = typeof session.user.user_metadata?.full_name === "string"
+    ? session.user.user_metadata.full_name
+    : session.user.email ?? "Account";
+  const workspaces = session.memberships.map(membership => {
+    const related = Array.isArray(membership.organizations) ? membership.organizations[0] : membership.organizations;
+    return {
+      organizationId: membership.organization_id,
+      name: related?.name ?? "Workspace",
+      slug: related?.slug ?? membership.organization_id,
+      role: membership.role,
+    };
+  });
+  return {
+    organizationId: session.active.organization_id,
+    userId: session.user.id,
+    userName,
+    role: session.active.role,
+    workspaces,
+    conversations: [], customers: [], leads: [], appointments: [], services: [], notifications: [],
+    billing: null, analytics: null, revenue: null, knowledge: [], faqs: [], members: [], invitations: [],
+    whatsappIntegration: null, onboarding: null, avaSettings: null,
+    training: {
+      profile: { name: activeOrganization?.name ?? "Workspace", description: "", industry: "", location: "", phone: "", website: "", tone: "professional" },
+      faqs: [], policies: [], documents: [], availability: [],
+    },
+  };
+}
+
 const title=(value:string)=>value.split("_").map(x=>x[0]?.toUpperCase()+x.slice(1)).join(" ");
 const when=(value:string|null)=>value?new Intl.DateTimeFormat("en",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(value)):"Never";
 const initials=(name:string)=>name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
@@ -86,3 +124,4 @@ async function loadWorkspaceUncached():Promise<WorkspacePayload|null>{
 }
 
 export const loadWorkspace=cache(loadWorkspaceUncached);
+export const loadWorkspaceShell=cache(loadWorkspaceShellUncached);

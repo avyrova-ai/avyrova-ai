@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Activity, AlertTriangle, Bot, CheckCircle2, Clock3, Globe, MessageSquare, Wrench } from "lucide-react";
 import { useBackend } from "@/components/backend-provider";
-import { Badge, Card, EmptyState } from "@/components/ui";
+import { Badge, Button, Card, EmptyState } from "@/components/ui";
 import { getSystemHealthAction, type SystemHealthView } from "@/actions/system-health";
 
 const demoHealth: SystemHealthView = {
@@ -26,23 +26,34 @@ export function SystemHealthPage() {
   const isDemo = !payload;
   const [data, setData] = useState<SystemHealthView | null>(isDemo ? demoHealth : null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(!isDemo);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try { setData(await getSystemHealthAction()); }
+    catch { setError("System Health is temporarily unavailable. Your workspace and Ava remain operational."); }
+    finally { setLoading(false); }
+  }, []);
   useEffect(() => {
     if (isDemo) return;
     let cancelled = false;
-    getSystemHealthAction().then(result => { if (!cancelled) { setData(result); setError(""); } }).catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : "Unable to load system health"); });
+    getSystemHealthAction()
+      .then(result => { if (!cancelled) { setData(result); setError(""); } })
+      .catch(() => { if (!cancelled) setError("System Health is temporarily unavailable. Your workspace and Ava remain operational."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [isDemo]);
 
-  const loading = !isDemo && !data && !error;
   const view = data ?? demoHealth;
   const { health, usage, quality } = view;
   const errorEntries = Object.entries(health.errorsToday);
   const toolEntries = Object.entries(health.tools.byTool);
 
   return <div className="page"><div className="page-heading"><div><h2>System health</h2><p>Live reliability and observability for your workspace.</p></div><div>{isDemo && <Badge tone="amber">Demo data</Badge>}</div></div>
-    {loading ? <div className="skeleton-wrap" aria-label="Loading system health"><span className="skeleton" style={{ height: 96 }} /><span className="skeleton" style={{ height: 200 }} /><span className="skeleton" style={{ height: 160 }} /></div>
-      : error ? <div className="notice" role="alert">{error}</div>
+    {loading && !data ? <div className="skeleton-wrap" aria-label="Loading system health"><span className="skeleton" style={{ height: 96 }} /><span className="skeleton" style={{ height: 200 }} /><span className="skeleton" style={{ height: 160 }} /></div>
+      : error && !data ? <Card><EmptyState icon={<AlertTriangle size={20} />} title="Unable to load System Health" body={error} action={<Button onClick={() => void load()}>Try again</Button>} /></Card>
         : <>
+          {error && <div className="notice" role="alert">{error} <button className="text-button" onClick={() => void load()}>Try again</button></div>}
           <h3 className="analytics-section-title">AI status · today</h3>
           <div className="analytics-metrics">
             <Card><span><Activity size={17} /></span><small>Requests today</small><b>{health.ai.requestsToday.toLocaleString()}</b><em>{isDemo ? "Demo" : "Live"}</em></Card>

@@ -3,7 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { BackendProvider } from "@/components/backend-provider";
 import { ProductRouter } from "@/components/product-router";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
-import { loadWorkspace } from "@/lib/backend/load-workspace";
+import { loadWorkspace, loadWorkspaceShell } from "@/lib/backend/load-workspace";
 
 const productSlugs = ["dashboard", "conversations", "leads", "appointments", "customers", "train-ava", "services", "knowledge-base", "analytics", "integrations", "settings", "system-health"];
 const supportedSlugs = new Set(productSlugs);
@@ -19,7 +19,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
   if (!supportedSlugs.has(slug)) notFound();
 
   const configured = hasSupabaseEnv();
-  const payload = configured ? await loadWorkspace() : null;
+  const payload = configured ? await (slug === "system-health" ? loadWorkspaceShell() : loadWorkspace()) : null;
   if (configured && !payload) redirect("/onboarding");
 
   return <BackendProvider configured={configured} payload={payload}>
