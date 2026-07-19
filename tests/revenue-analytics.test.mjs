@@ -51,7 +51,7 @@ test("analytics service aggregates server-side through the RPC and normalizes nu
 test("analytics event foundation reuses audit_logs and is best-effort", async () => {
   const events = await source("src/analytics/analytics-events.ts");
 
-  assert.match(events, /from\("audit_logs"\)\.insert/);
+  assert.match(events, /from\("audit_logs"\)\s*\.insert/);
   for (const action of ["conversation.started", "lead.created", "appointment.booked_by_ava", "revenue.attributed", "handoff.requested"]) {
     assert.match(events, new RegExp(action.replace(/\./g, "\\.")));
   }
@@ -66,7 +66,7 @@ test("events are emitted from the flows that produce them", async () => {
 
   assert.match(leadActions, /action: "lead\.created"/);
   assert.match(runtime, /ANALYTICS_EVENTS\.handoffRequested/);
-  assert.match(widget, /action:"conversation\.started"/);
+  assert.match(widget, /action:\s*"conversation\.started"/);
 });
 
 test("the analytics action is tenant scoped and range validated", async () => {

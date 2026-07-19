@@ -13,7 +13,7 @@ test("incoming customer messages are persisted before Ava processes conversation
 
   assert.match(runtime, /messages\.saveCustomerMessage/);
   assert.match(runtime, /conversations\.loadContext/);
-  assert.match(runtime, /\(dependencies\.agent \?\? createConfiguredAvaAgent\(\)\)\.streamRespond/);
+  assert.match(runtime, /\(\s*dependencies\.agent \?\? createConfiguredAvaAgent\(\)\s*\)\.streamRespond/);
   assert.match(messages, /saveCustomerMessage/);
   assert.match(messages, /senderType: "customer"/);
 });
@@ -42,14 +42,14 @@ test("appointment intent requires confirmation and is reflected as waiting_confi
   const registry = await source("ai/tools/tool-registry.ts");
 
   assert.match(registry, /name: "create_appointment"[\s\S]*?approvalRequirement: "confirmation"/);
-  assert.match(runtime, /status === "pending_confirmation" \? "waiting_confirmation"/);
+  assert.match(runtime, /status === "pending_confirmation"\s*\? "waiting_confirmation"/);
 });
 
 test("human handoff disables Ava handling through the conversation service", async () => {
   const runtime = await source("ai/agent/ava-runtime.ts");
   const conversations = await source("src/conversations/conversation-service.ts");
 
-  assert.match(runtime, /toolName === "request_human_handoff" \? "handoff"/);
+  assert.match(runtime, /toolName === "request_human_handoff"\s*\? "handoff"/);
   assert.match(conversations, /state === "handoff"/);
   assert.match(conversations, /ai_handling_enabled: false/);
 });
@@ -59,8 +59,8 @@ test("conversation ownership is persisted and inbound actions derive the tenant 
   const page = await source("components/conversations-page.tsx");
 
   assert.match(actions, /setConversationAvaHandlingAction/);
-  assert.match(actions, /ai_handling_enabled:parsed\.data\.enabled/);
-  assert.match(actions, /assigned_to:parsed\.data\.enabled\?null:user\.id/);
+  assert.match(actions, /ai_handling_enabled:\s*parsed\.data\.enabled/);
+  assert.match(actions, /assigned_to:\s*parsed\.data\.enabled\s*\?\s*null\s*:\s*user\.id/);
   assert.match(actions, /processIncomingMessageAction[\s\S]*?repositoryContext\(\)[\s\S]*?processIncomingMessage/);
-  assert.match(page, /await setConversationAvaHandlingAction\(selected\.id, selected\.customerId, aiActive\)/);
+  assert.match(page, /await setConversationAvaHandlingAction\(\s*selected\.id,\s*selected\.customerId,\s*aiActive,?\s*\)/);
 });

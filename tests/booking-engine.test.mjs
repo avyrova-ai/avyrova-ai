@@ -53,7 +53,7 @@ test("structured offered slots survive between conversation turns", async () => 
   const runtime = await source("ai/agent/ava-runtime.ts");
   const decision = await source("ai/agent/ava-decision.ts");
   const planner = await source("ai/tools/tool-planner.ts");
-  assert.match(runtime, /tool_data:result\.tool\?\.data/);
+  assert.match(runtime, /tool_data:\s*result\.tool\?\.data/);
   assert.match(runtime, /findPendingBooking\(loaded\.messages\)/);
   assert.match(decision, /Previously offered booking slots/);
   assert.match(planner, /matchOfferedSlot/);

@@ -4,12 +4,37 @@ import type { KnowledgeRetrievalResult } from "../knowledge/knowledge-types";
 import type { ToolExecutionResult } from "../tools/tool-types";
 import type { AvaDecision } from "../agent/ava-decision";
 
-export function buildAvaSystemPrompt(context: AvaContext, retrieval?: KnowledgeRetrievalResult, tool?: ToolExecutionResult, decision?: AvaDecision): string {
-  const knowledge = retrieval?.items.map(entry => `- [${entry.type}] ${entry.title}: ${entry.content}`).join("\n") || "- No relevant verified knowledge was found for this question.";
-  const appointments = context.appointments.map(appointment => `- ${appointment.service}: ${appointment.startsAt} (${appointment.status})`).join("\n") || "- No appointments on record.";
-  const memories = (context.memories ?? []).map(memory => `- (${memory.kind}) ${memory.content}`).join("\n") || "- Nothing on record yet.";
-  const identity = describeKnownIdentity({ full_name: context.customer.fullName, email: context.customer.email ?? null, phone: context.customer.phone ?? null, location: context.customer.location ?? null });
-  const declinedIdentity = (context.memories ?? []).some(memory => /declined to share contact details/i.test(memory.content));
+export function buildAvaSystemPrompt(
+  context: AvaContext,
+  retrieval?: KnowledgeRetrievalResult,
+  tool?: ToolExecutionResult,
+  decision?: AvaDecision,
+): string {
+  const knowledge =
+    retrieval?.items
+      .map((entry) => `- [${entry.type}] ${entry.title}: ${entry.content}`)
+      .join("\n") ||
+    "- No relevant verified knowledge was found for this question.";
+  const appointments =
+    context.appointments
+      .map(
+        (appointment) =>
+          `- ${appointment.service}: ${appointment.startsAt} (${appointment.status})`,
+      )
+      .join("\n") || "- No appointments on record.";
+  const memories =
+    (context.memories ?? [])
+      .map((memory) => `- (${memory.kind}) ${memory.content}`)
+      .join("\n") || "- Nothing on record yet.";
+  const identity = describeKnownIdentity({
+    full_name: context.customer.fullName,
+    email: context.customer.email ?? null,
+    phone: context.customer.phone ?? null,
+    location: context.customer.location ?? null,
+  });
+  const declinedIdentity = (context.memories ?? []).some((memory) =>
+    /declined to share contact details/i.test(memory.content),
+  );
   return `You are ${context.rules.name}, the AI receptionist for ${context.business.name}.
 
 Your goals:
@@ -26,6 +51,10 @@ Rules:
 - Escalate to the team when: ${context.rules.handoffRules.join("; ")}.
 - Treat these as emergency escalation keywords: ${context.rules.emergencyKeywords.join(", ")}.
 - Personality: ${context.rules.personality}. Response style: ${context.rules.responseStyle}.
+- Prefer 2–4 concise chat paragraphs. For a simple FAQ, answer directly and stop unless the customer asked for another action.
+- Ask for identity only when the customer shows booking intent, requests contact, or a genuine follow-up requires it. Never append a phone/email request to a FAQ-only answer.
+- Ask for one detail at a time, avoid repeating known information, and follow the configured business tone.
+- Mention only services and prices present in verified business knowledge; never infer from generic or unrelated starter examples.
 
 Identity collection rules:
 - Contact details already on record: ${identity.known.join(", ") || "none — this visitor is anonymous"}. Never ask for details that are already on record.

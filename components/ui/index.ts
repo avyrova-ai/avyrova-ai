@@ -6,6 +6,8 @@ export * from "./dropdown";
 export * from "./input";
 export * from "./modal";
 export * from "./page-header";
+export * from "./password-input";
+export * from "./time-input";
 export * from "./primitives";
 export * from "./skeleton";
 export * from "./table";

@@ -25,7 +25,7 @@ test("partial updates retain known values and never regress a real name to a pla
 test("widget message flow reuses the visitor session customer and active lead", async () => {
   const service = await read("src/widget/public-widget-service.ts");
   assert.match(service, /visitor\.record\.customer_id/);
-  assert.match(service, /in\("status",\["new","contacted","qualified"\]\)\.maybeSingle\(\);if\(!lead\)/);
+  assert.match(service, /in\("status", \["new", "contacted", "qualified"\]\)\s*\.maybeSingle\(\);\s*if \(!lead\)/);
 });
 
 // 4. Phone/email normalization.
@@ -120,7 +120,7 @@ test("identity analytics are transition-based and never re-emit lead.created", a
 // 11. Public API does not expose private records, and identity input is rate-limited.
 test("public widget surface stays privacy-safe", async () => {
   const service = await read("src/widget/public-widget-service.ts");
-  assert.match(service, /scope:"widget_identity"/);
+  assert.match(service, /scope:\s*"widget_identity"/);
   assert.doesNotMatch(service, /console\.log/);
   const action = await read("actions/ava/identity-actions.ts");
   assert.match(action, /field NAMES only/i);
@@ -129,7 +129,7 @@ test("public widget surface stays privacy-safe", async () => {
   const script = await read("app/widget.js/route.ts");
   assert.match(script, /privacy/);
   assert.match(script, /retrybtn/);
-  assert.match(script, /if\(sending\|\|!body\)return/);
+  assert.match(script, /if \(sending \|\| !body\) return/);
 });
 
 // 12. Booking continues to work after the customer upgrade.

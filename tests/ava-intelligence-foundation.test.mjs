@@ -95,7 +95,7 @@ test("human mode still blocks all AI actions and takeover behavior is unchanged"
   const runtime = await source("ai/agent/ava-runtime.ts");
   const conversations = await source("src/conversations/conversation-service.ts");
 
-  assert.match(runtime, /if \(!loaded\.conversation\.ai_handling_enabled \|\| !loaded\.settings\.ai_enabled\) return/);
+  assert.match(runtime, /if \(\s*!loaded\.conversation\.ai_handling_enabled \|\|\s*!loaded\.settings\.ai_enabled\s*\)\s*return/);
   assert.match(conversations, /ai_handling_enabled: false/);
 });
 

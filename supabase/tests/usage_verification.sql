@@ -1,6 +1,7 @@
 -- Run after db reset. The transaction rolls back every counter mutation.
 begin;
 delete from public.usage_events where organization_id='20000000-0000-4000-8000-000000000001';
+update public.subscriptions set extra_conversation_credits=0 where organization_id='20000000-0000-4000-8000-000000000001';
 update public.usage_cycles set used_conversations=1599,extra_credits_used=0 where id='40000000-0000-4000-8000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);

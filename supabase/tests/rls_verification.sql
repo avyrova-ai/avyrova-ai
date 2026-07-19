@@ -18,4 +18,15 @@ do $$ begin
 end $$;
 rollback;
 
-begin;set local role anon;do $$ begin if exists(select 1 from public.customers) then raise exception 'RLS failure: anon read protected data';end if;end $$;rollback;
+begin;
+set local role anon;
+do $$ begin
+  begin
+    if exists(select 1 from public.customers) then
+      raise exception 'RLS failure: anon read protected data';
+    end if;
+  exception when insufficient_privilege then
+    null;
+  end;
+end $$;
+rollback;

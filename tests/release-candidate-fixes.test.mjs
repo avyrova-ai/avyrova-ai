@@ -25,6 +25,6 @@ test("grant migration restores authenticated + service_role table privileges and
 // RLS policy (rows are trigger-created), so finishing onboarding failed.
 test("saveWidgetSettingsAction updates the trigger-created row instead of upserting", async () => {
   const action = await read("actions/widget-settings.ts");
-  assert.match(action, /from\("widget_settings"\)\.update\(/);
-  assert.doesNotMatch(action, /from\("widget_settings"\)\.upsert\(/);
+  assert.match(action, /from\("widget_settings"\)\s*\.update\(/);
+  assert.doesNotMatch(action, /from\("widget_settings"\)\s*\.upsert\(/);
 });

@@ -22,8 +22,8 @@ test("provider token metadata is stored with safe zero-token defaults", async ()
   const runtime = await source("ai/agent/ava-runtime.ts");
   const usage = await source("ai/usage/usage-service.ts");
 
-  assert.match(runtime, /inputTokens: \(result\.completion\.usage\?\.inputTokens \?\? 0\) \+ decisionUsage\.inputTokens/);
-  assert.match(runtime, /outputTokens: \(result\.completion\.usage\?\.outputTokens \?\? 0\) \+ decisionUsage\.outputTokens/);
+  assert.match(runtime, /inputTokens:\s*\(result\.completion\.usage\?\.inputTokens \?\? 0\)\s*\+\s*decisionUsage\.inputTokens/);
+  assert.match(runtime, /outputTokens:\s*\(result\.completion\.usage\?\.outputTokens \?\? 0\)\s*\+\s*decisionUsage\.outputTokens/);
   assert.match(usage, /totalTokens = input\.data\.totalTokens \?\? input\.data\.inputTokens \+ input\.data\.outputTokens/);
 });
 
@@ -59,6 +59,6 @@ test("usage persistence errors do not block an Ava response or provider changes"
   const runtime = await source("ai/agent/ava-runtime.ts");
   const types = await source("ai/usage/usage-types.ts");
 
-  assert.match(runtime, /catch \{ \/\* Usage analytics must never interrupt a delivered Ava response/);
+  assert.match(runtime, /catch \{\s*\/\* Usage analytics must never interrupt a delivered Ava response/);
   assert.match(types, /provider: string; model: string/);
 });

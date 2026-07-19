@@ -42,8 +42,8 @@ test("test messages route through the server action and WhatsApp service", async
 test("disconnect requires confirmation and only disables the integration", async () => {
   const page = await source("components/integrations-experience.tsx");
   const actions = await source("actions/whatsapp-integration.ts");
-  assert.match(page, /window\.confirm\("Disconnect WhatsApp\?/);
-  assert.match(actions, /update\(\{ status: "disconnected"/);
+  assert.match(page, /window\.confirm\(\s*"Disconnect WhatsApp\?/);
+  assert.match(actions, /update\(\{\s*status: "disconnected"/);
   assert.doesNotMatch(actions, /from\("messages"\)\.delete/);
 });
 

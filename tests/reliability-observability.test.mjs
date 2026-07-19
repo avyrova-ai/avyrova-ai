@@ -13,9 +13,9 @@ test("ai_usage carries the full Ava-run observability record", async () => {
   const runtime = await source("ai/agent/ava-runtime.ts");
 
   assert.match(migration, /alter table public\.ai_usage\s*\n\s*add column intent text,\s*\n\s*add column action_selected text,\s*\n\s*add column tool_called text/);
-  assert.match(usage, /intent: input\.data\.intent \?\? null, action_selected: input\.data\.actionSelected \?\? null, tool_called: input\.data\.toolCalled \?\? null/);
+  assert.match(usage, /intent: input\.data\.intent \?\? null,\s*action_selected: input\.data\.actionSelected \?\? null,\s*tool_called: input\.data\.toolCalled \?\? null/);
   // The runtime records the decision context on every successful run.
-  assert.match(runtime, /intent: result\.decision\?\.intent, actionSelected: result\.decision\?\.action \?\? undefined, toolCalled: result\.tool\?\.toolName/);
+  assert.match(runtime, /intent: result\.decision\?\.intent,\s*actionSelected: result\.decision\?\.action \?\? undefined,\s*toolCalled: result\.tool\?\.toolName/);
 });
 
 test("centralized error handler classifies every failure mode and guarantees a fallback", async () => {
@@ -35,7 +35,7 @@ test("Ava never leaves a customer without a response: safe handoff always replie
   // Every failure path routes through safeHandoff, which saves a fallback message.
   assert.match(runtime, /SAFE_HANDOFF_RESPONSE = AVA_FALLBACK_MESSAGE/);
   assert.match(runtime, /body: SAFE_HANDOFF_RESPONSE/);
-  assert.match(runtime, /emitError\(\{ organizationId: input\.organizationId/);
+  assert.match(runtime, /emitError\(\{\s*organizationId: input\.organizationId/);
   // Provider failures, rate limits, and safety limits all fall through to safeHandoff.
   assert.match(runtime, /catch \(error\) \{\s*const providerError = error instanceof AIProviderError/);
 });
@@ -96,7 +96,7 @@ test("audit viewer is tenant scoped, filterable, and RLS-restricted to managers"
   assert.match(action, /"use server"/);
   assert.match(action, /\.eq\("organization_id", organizationId\)/);
   // Date, event type, and actor filters.
-  assert.match(action, /if \(filter\.data\.from\)/);
+  assert.match(action, /filter\.data\.from \?\?/);
   assert.match(action, /if \(filter\.data\.action\)/);
   assert.match(action, /if \(filter\.data\.actorUserId\)/);
   // The underlying table restricts reads to owner/admin/manager.
@@ -115,5 +115,5 @@ test("internal error events reuse the audit_logs event stream", async () => {
 
   assert.match(events, /avaError: "ava\.error"/);
   assert.match(events, /async emitError\(/);
-  assert.match(events, /from\("audit_logs"\)\.insert/);
+  assert.match(events, /from\("audit_logs"\)\s*\.insert/);
 });

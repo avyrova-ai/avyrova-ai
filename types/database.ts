@@ -1126,11 +1126,15 @@ export type Database = {
       organizations: {
         Row: {
           country: string
+          country_code: string
           created_at: string
           created_by: string
           currency: string
+          currency_code: string
           id: string
           industry: string
+          industry_custom_name: string | null
+          locale: string
           description: string
           location: string
           phone: string | null
@@ -1144,11 +1148,15 @@ export type Database = {
         }
         Insert: {
           country?: string
+          country_code?: string
           created_at?: string
           created_by: string
           currency?: string
+          currency_code?: string
           id?: string
           industry?: string
+          industry_custom_name?: string | null
+          locale?: string
           description?: string
           location?: string
           phone?: string | null
@@ -1162,11 +1170,15 @@ export type Database = {
         }
         Update: {
           country?: string
+          country_code?: string
           created_at?: string
           created_by?: string
           currency?: string
+          currency_code?: string
           id?: string
           industry?: string
+          industry_custom_name?: string | null
+          locale?: string
           description?: string
           location?: string
           phone?: string | null
@@ -1185,24 +1197,33 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           full_name: string
+          display_name: string | null
           id: string
           phone: string | null
+          locale: string | null
+          time_format: string
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
           full_name?: string
+          display_name?: string | null
           id: string
           phone?: string | null
+          locale?: string | null
+          time_format?: string
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           full_name?: string
+          display_name?: string | null
           id?: string
           phone?: string | null
+          locale?: string | null
+          time_format?: string
           updated_at?: string
         }
         Relationships: []
@@ -1218,6 +1239,8 @@ export type Database = {
           id: string
           name: string
           organization_id: string
+          pricing_type: string
+          custom_price_label: string | null
           starting_price: number
           updated_at: string
         }
@@ -1231,6 +1254,8 @@ export type Database = {
           id?: string
           name: string
           organization_id: string
+          pricing_type?: string
+          custom_price_label?: string | null
           starting_price?: number
           updated_at?: string
         }
@@ -1244,6 +1269,8 @@ export type Database = {
           id?: string
           name?: string
           organization_id?: string
+          pricing_type?: string
+          custom_price_label?: string | null
           starting_price?: number
           updated_at?: string
         }
@@ -1516,6 +1543,19 @@ export type Database = {
           p_name: string
           p_slug: string
           p_timezone?: string
+        }
+        Returns: string
+      }
+      create_workspace_localized: {
+        Args: {
+          p_country_code: string
+          p_currency_code: string
+          p_industry: string
+          p_industry_custom_name?: string
+          p_locale: string
+          p_name: string
+          p_slug: string
+          p_timezone: string
         }
         Returns: string
       }
