@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -357,12 +357,18 @@ export function AppointmentModal({
   const [quickAdd, setQuickAdd] = useState(false);
   const [loadingSlots, startSlots] = useTransition();
   const [saving, startSaving] = useTransition();
+  const initializedForOpen = useRef(false);
   const service = services.find((item) => item.id === serviceId);
   const customer = customers.find((item) => item.id === customerId);
   const selectedSlot = slots.find((slot) => slot.startsAt === slotId);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      initializedForOpen.current = false;
+      return;
+    }
+    if (initializedForOpen.current) return;
+    initializedForOpen.current = true;
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;

@@ -203,6 +203,7 @@ test("24 appointment defaults to a server-validated available slot", async () =>
     read("actions/data.ts"),
   ]);
   assert.match(form, /setSlotId\(result\.slots\[0\]\?\.startsAt \?\? ""\)/);
+  assert.match(form, /initializedForOpen\.current/);
   assert.match(action, /isSlotAvailable/);
 });
 
