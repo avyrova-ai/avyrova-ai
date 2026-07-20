@@ -534,6 +534,12 @@ export type Database = {
           },
         ]
       }
+      whatsapp_templates: {
+        Row: { components: Json; created_at: string; description: string; id: string; language_code: string; name: string; organization_id: string; purpose: string; status: string; updated_at: string }
+        Insert: { components?: Json; created_at?: string; description?: string; id?: string; language_code: string; name: string; organization_id: string; purpose?: string; status?: string; updated_at?: string }
+        Update: { components?: Json; created_at?: string; description?: string; id?: string; language_code?: string; name?: string; organization_id?: string; purpose?: string; status?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "whatsapp_templates_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] }]
+      }
       business_faqs: {
         Row: { active: boolean; answer: string; category: string; created_at: string; id: string; organization_id: string; question: string; updated_at: string }
         Insert: { active?: boolean; answer: string; category?: string; created_at?: string; id?: string; organization_id: string; question: string; updated_at?: string }
@@ -1592,6 +1598,10 @@ export type Database = {
       replace_business_availability: {
         Args: { p_organization_id: string; p_windows: Json }
         Returns: undefined
+      }
+      get_whatsapp_health: {
+        Args: { p_organization_id: string }
+        Returns: Json
       }
       write_audit_log: {
         Args: {
