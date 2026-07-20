@@ -25,6 +25,7 @@ export function checkProductionEnvironment(env: Record<string,string|undefined> 
     requireValue("META_WHATSAPP_TOKEN");
     requireValue("META_PHONE_NUMBER_ID");
   }
+  if (env.META_GRAPH_VERSION && !/^v\d+\.\d+$/.test(env.META_GRAPH_VERSION)) invalid.push("META_GRAPH_VERSION");
   return { ready: missing.length === 0 && invalid.length === 0, missing: [...new Set(missing)], invalid: [...new Set(invalid)] };
 }
 

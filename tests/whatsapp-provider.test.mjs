@@ -7,11 +7,13 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = (relativePath) => readFile(path.join(root, relativePath), "utf8");
 
-test("WhatsApp registry registers only the mock provider", async () => {
+test("WhatsApp registry defaults to mock and rejects unregistered providers", async () => {
   const registry = await source("integrations/whatsapp/whatsapp-registry.ts");
   assert.match(registry, /whatsappProviderRegistry/);
   assert.match(registry, /register\("mock", new MockWhatsAppProvider\(\)\)/);
   assert.match(registry, /unknown_provider/);
+  // Production must never silently fall back to the mock transport.
+  assert.match(registry, /A production WhatsApp provider must be configured/);
 });
 
 test("mock WhatsApp provider returns a successful development message ID", async () => {

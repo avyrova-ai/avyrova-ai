@@ -8,7 +8,10 @@
 		"global_fetch_strictly_public"
 	],
 	"vars": {
-		"AI_PROVIDER": "groq"
+		"AI_PROVIDER": "groq",
+		// Transport selection only. Meta credentials are encrypted Worker secrets,
+		// set with `wrangler secret put` and never listed here.
+		"WHATSAPP_PROVIDER": "meta"
 	},
 	"assets": {
 		"directory": ".open-next/assets",

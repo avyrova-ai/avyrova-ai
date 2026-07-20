@@ -112,6 +112,8 @@ export interface WorkspacePayload {
     lastActivity: string;
     verifyTokenConfigured: boolean;
   } | null;
+  /** True when the server holds Meta Cloud API credentials. Never carries values. */
+  whatsappMetaAvailable: boolean;
   /** First-time setup wizard progress; null before the onboarding row exists. */
   onboarding: {
     currentStep: string;
@@ -228,6 +230,7 @@ async function loadWorkspaceShellUncached(): Promise<WorkspacePayload | null> {
     members: [],
     invitations: [],
     whatsappIntegration: null,
+    whatsappMetaAvailable: false,
     onboarding: null,
     avaSettings: null,
     training: {
@@ -408,7 +411,7 @@ async function loadWorkspaceUncached(): Promise<WorkspacePayload | null> {
         "id,provider,status,configuration,created_at,updated_at,last_synced_at",
       )
       .eq("organization_id", organizationId)
-      .in("provider", ["whatsapp", "mock"])
+      .in("provider", ["whatsapp", "mock", "meta"])
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -747,6 +750,11 @@ async function loadWorkspaceUncached(): Promise<WorkspacePayload | null> {
       expiresAt: i.expires_at,
     })),
     whatsappIntegration,
+    whatsappMetaAvailable:
+      process.env.WHATSAPP_PROVIDER === "meta" &&
+      Boolean(process.env.META_WHATSAPP_TOKEN?.trim()) &&
+      Boolean(process.env.META_PHONE_NUMBER_ID?.trim()) &&
+      Boolean(process.env.META_VERIFY_TOKEN?.trim()),
     onboarding: onboardingResult.data
       ? {
           currentStep: onboardingResult.data.current_step,
