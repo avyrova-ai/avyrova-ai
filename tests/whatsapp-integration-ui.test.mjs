@@ -17,9 +17,31 @@ test("WhatsApp integration page renders the production setup experience", async 
 
 test("disconnected state offers a guided connection flow", async () => {
   const page = await source("components/integrations-experience.tsx");
-  assert.match(page, /WhatsApp isn’t connected yet/);
-  assert.match(page, /Start setup/);
+  // Assert on rendered JSX copy, not comments: a previous version of this test
+  // passed against a code comment and silently covered nothing.
+  assert.match(page, /\? "WhatsApp isn’t connected yet"/);
+  assert.match(page, /\{metaAvailable \? "Start setup" : "Open development setup"\}/);
   assert.match(page, /Connect your business WhatsApp number|Connect WhatsApp Business/);
+});
+
+test("the Meta option unlocks only from a server-side credential check", async () => {
+  const page = await source("components/integrations-experience.tsx");
+  const loader = await source("lib/backend/load-workspace.ts");
+  assert.match(page, /payload\?\.whatsappMetaAvailable \?\? false/);
+  assert.match(page, /disabled=\{!metaAvailable\}/);
+  assert.match(loader, /whatsappMetaAvailable:/);
+  // The flag is a boolean; credential values must never reach the browser.
+  assert.match(loader, /Boolean\(process\.env\.META_WHATSAPP_TOKEN\?\.trim\(\)\)/);
+  assert.doesNotMatch(loader, /metaAccessToken|META_APP_SECRET/);
+});
+
+test("the wizard no longer accepts a hand-entered recipient ID", async () => {
+  const page = await source("components/integrations-experience.tsx");
+  const actions = await source("actions/whatsapp-integration.ts");
+  assert.doesNotMatch(page, /setRecipientId/);
+  // The Meta phone number ID is the trusted routing key and is derived, not typed.
+  assert.match(actions, /recipient_id: parsed\.data\.phoneNumberId/);
+  assert.doesNotMatch(actions, /recipientId: z\.string/);
 });
 
 test("connected state is driven by the sanitized workspace integration", async () => {

@@ -36,11 +36,24 @@ const demoHealth: SystemHealthView = {
       },
     },
     errorsToday: { provider_timeout: 2, "rate_limited:ava_conversation": 1 },
-    channels: { widget: "enabled", whatsapp: "not_connected" },
+    channels: { widget: "enabled", whatsapp: "connected" },
     lastSuccessfulEvent: {
       action: "appointment.booked_by_ava",
       at: new Date().toISOString(),
     },
+  },
+  whatsapp: {
+    status: "connected",
+    transport: "meta",
+    webhookVerified: true,
+    phoneNumberIdConfigured: true,
+    receivedToday: 34,
+    sentToday: 31,
+    deliveryFailuresToday: 1,
+    lastInboundAt: new Date().toISOString(),
+    lastOutboundAt: new Date().toISOString(),
+    lastSyncedAt: new Date().toISOString(),
+    errorCategories: { "whatsapp.message_failed": 1 },
   },
   usage: {
     periodStart: "",
@@ -67,6 +80,27 @@ const channelTone = (status: string) =>
       ? "red"
       : "gray";
 const channelLabel = (status: string) => status.replace(/_/g, " ");
+
+/** Operator-readable names for audit error categories; no Meta codes surface. */
+const whatsappErrorLabel = (action: string) =>
+  ({
+    "whatsapp.message_failed": "Delivery failures",
+    "whatsapp.webhook_signature_rejected": "Rejected signatures",
+    "whatsapp.unknown_phone_number": "Unknown phone number mapping",
+    "whatsapp.parse_error": "Unreadable webhook events",
+    "whatsapp.configuration_error": "Configuration errors",
+  })[action] ?? action.replace(/^whatsapp\./, "").replace(/_/g, " ");
+
+const relativeOrNever = (value: string | null) => {
+  if (!value) return "No activity yet";
+  const elapsed = Date.now() - new Date(value).getTime();
+  if (!Number.isFinite(elapsed) || elapsed < 0) return "No activity yet";
+  const minutes = Math.floor(elapsed / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours} h ago` : `${Math.floor(hours / 24)} d ago`;
+};
 const percent = (value: number | null) => (value === null ? "—" : `${value}%`);
 const eventLabels: Record<string, string> = {
   "ava.response.completed": "Ava answered a customer",
@@ -125,7 +159,7 @@ export function SystemHealthPage() {
   }, [isDemo]);
 
   const view = data ?? demoHealth;
-  const { health, usage, quality } = view;
+  const { health, usage, quality, whatsapp } = view;
   const errorEntries = Object.entries(health.errorsToday);
   const toolEntries = Object.entries(health.tools.byTool);
 
@@ -264,11 +298,62 @@ export function SystemHealthPage() {
                     <b>WhatsApp</b>
                     <small>Business messaging</small>
                   </span>
-                  <Badge tone={channelTone(health.channels.whatsapp)}>
-                    {channelLabel(health.channels.whatsapp)}
+                  {/* Authoritative status: matches every WhatsApp transport. */}
+                  <Badge tone={channelTone(whatsapp.status)}>
+                    {channelLabel(whatsapp.status)}
                   </Badge>
                 </div>
               </div>
+              {whatsapp.status !== "not_connected" && (
+                <div className="health-whatsapp">
+                  <div className="health-whatsapp-grid">
+                    <div>
+                      <small>Received today</small>
+                      <b>{whatsapp.receivedToday}</b>
+                    </div>
+                    <div>
+                      <small>Sent today</small>
+                      <b>{whatsapp.sentToday}</b>
+                    </div>
+                    <div>
+                      <small>Delivery failures</small>
+                      <b
+                        className={
+                          whatsapp.deliveryFailuresToday > 0 ? "is-warning" : ""
+                        }
+                      >
+                        {whatsapp.deliveryFailuresToday}
+                      </b>
+                    </div>
+                    <div>
+                      <small>Webhook</small>
+                      <b>{whatsapp.webhookVerified ? "Verified" : "Unverified"}</b>
+                    </div>
+                  </div>
+                  <dl className="health-whatsapp-times">
+                    <div>
+                      <dt>Last inbound</dt>
+                      <dd>{relativeOrNever(whatsapp.lastInboundAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>Last outbound</dt>
+                      <dd>{relativeOrNever(whatsapp.lastOutboundAt)}</dd>
+                    </div>
+                  </dl>
+                  {Object.keys(whatsapp.errorCategories).length > 0 && (
+                    <ul className="health-whatsapp-errors">
+                      {Object.entries(whatsapp.errorCategories).map(
+                        ([category, total]) => (
+                          <li key={category}>
+                            <span>{whatsappErrorLabel(category)}</span>
+                            <b>{total}</b>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  )}
+                </div>
+              )}
               <div className="health-event">
                 {health.lastSuccessfulEvent ? (
                   <>

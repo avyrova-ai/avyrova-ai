@@ -33,7 +33,10 @@ import {
   connectWhatsAppAction,
   disconnectWhatsAppAction,
   sendWhatsAppTestMessageAction,
+  validateWhatsAppConnectionAction,
 } from "@/actions/whatsapp-integration";
+import { maskPhoneNumber } from "@/integrations/whatsapp/phone-display";
+import { WhatsAppTemplatesPanel } from "@/components/whatsapp-templates-panel";
 import type { WorkspacePayload } from "@/lib/backend/load-workspace";
 
 const notify = (
@@ -305,6 +308,7 @@ export function IntegrationsPage() {
   const router = useRouter();
   const { payload } = useBackend();
   const whatsappConnection = payload?.whatsappIntegration ?? null;
+  const metaAvailable = payload?.whatsappMetaAvailable ?? false;
   const [states] = useState<Record<string, IntegrationState>>(defaultStates);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"All" | Category>("All");
@@ -455,6 +459,7 @@ export function IntegrationsPage() {
         item={detail}
         state={stateFor(detail.id)}
         whatsappConnection={whatsappConnection}
+        metaAvailable={metaAvailable}
         onBack={() => setDetailId(null)}
         onAction={() => act(detail)}
         onStartWizard={() => setWizardOpen(true)}
@@ -464,6 +469,7 @@ export function IntegrationsPage() {
             open={wizardOpen}
             onClose={() => setWizardOpen(false)}
             onConnected={() => connectionUpdated(true)}
+            metaAvailable={metaAvailable}
           />
         }
       />
@@ -596,6 +602,7 @@ export function IntegrationsPage() {
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
         onConnected={() => connectionUpdated(true)}
+        metaAvailable={metaAvailable}
       />
     </div>
   );
@@ -610,6 +617,7 @@ function IntegrationDetail({
   onStartWizard,
   onDisconnected,
   wizard,
+  metaAvailable = false,
 }: {
   item: IntegrationDef;
   state: IntegrationState;
@@ -619,18 +627,14 @@ function IntegrationDetail({
   onStartWizard: () => void;
   onDisconnected: () => void;
   wizard: React.ReactNode;
+  metaAvailable?: boolean;
 }) {
   const [tab, setTab] = useState<TabName>("Overview");
   const [disconnecting, startDisconnect] = useTransition();
   const facts =
     item.id === "whatsapp" && state.status === "Connected" && whatsappConnection
       ? ([
-          [
-            "Provider",
-            whatsappConnection.provider === "mock"
-              ? "Mock provider"
-              : whatsappConnection.provider,
-          ],
+          ["Provider", whatsappProviderLabel(whatsappConnection.provider)],
           ["Phone number", whatsappConnection.phoneNumber],
           [
             "Connected",
@@ -769,6 +773,7 @@ function IntegrationDetail({
             state={state}
             whatsappConnection={whatsappConnection}
             onStartWizard={onStartWizard}
+            metaAvailable={metaAvailable}
           />
         )}
         {tab === "Activity" &&
@@ -811,15 +816,27 @@ function IntegrationConfig({
   state,
   whatsappConnection,
   onStartWizard,
+  metaAvailable = false,
 }: {
   item: IntegrationDef;
   state: IntegrationState;
   whatsappConnection: WhatsAppConnection;
   onStartWizard: () => void;
+  metaAvailable?: boolean;
 }) {
   const router = useRouter();
   const [testingConnection, startConnectionTest] = useTransition();
+  const [validating, startValidate] = useTransition();
   const saveConfig = () => notify(`${item.name} configuration saved (demo)`);
+  const validateConnection = () =>
+    startValidate(async () => {
+      try {
+        const result = await validateWhatsAppConnectionAction();
+        notify(result.message, result.success ? "success" : "error");
+      } catch {
+        notify("The connection could not be validated.", "error");
+      }
+    });
   const sendConnectedTest = () =>
     startConnectionTest(async () => {
       try {
@@ -841,16 +858,20 @@ function IntegrationConfig({
           <b>
             {state.status === "Development only"
               ? "WhatsApp development testing"
-              : "WhatsApp is not configured"}
+              : metaAvailable
+                ? "WhatsApp isn’t connected yet"
+                : "WhatsApp is not configured"}
           </b>
           <p>
             {state.status === "Development only"
               ? "The mock transport is available only outside production and sends no real messages."
-              : "A production Meta provider is not available yet. No customer connection is being simulated."}
+              : metaAvailable
+                ? "Your Meta WhatsApp Cloud API credentials are in place. Connect your business number to let Ava answer customers."
+                : "Add the Meta WhatsApp Cloud API credentials on the server, then connect your business number. No customer connection is being simulated."}
           </p>
-          {state.status === "Development only" && (
+          {(state.status === "Development only" || metaAvailable) && (
             <Button type="button" onClick={onStartWizard}>
-              Open development setup
+              {metaAvailable ? "Start setup" : "Open development setup"}
               <ArrowRight size={14} />
             </Button>
           )}
@@ -873,19 +894,20 @@ function IntegrationConfig({
         <div className="fact-grid">
           <div>
             <small>Business number</small>
-            <b>{whatsappConnection?.phoneNumber ?? "Not configured"}</b>
+            {/* Masked: the full number is never rendered in the browser. */}
+            <b>{maskPhoneNumber(whatsappConnection?.phoneNumber)}</b>
           </div>
           <div>
             <small>Provider</small>
-            <b>
-              {whatsappConnection?.provider === "mock"
-                ? "Mock provider"
-                : (whatsappConnection?.provider ?? "WhatsApp")}
-            </b>
+            <b>{whatsappProviderLabel(whatsappConnection?.provider)}</b>
           </div>
           <div>
             <small>Phone Number ID</small>
-            <b>{whatsappConnection?.phoneNumberId || "Not configured"}</b>
+            <b>
+              {whatsappConnection?.phoneNumberId
+                ? "Configured"
+                : "Not configured"}
+            </b>
           </div>
           <div>
             <small>Webhook status</small>
@@ -895,6 +917,34 @@ function IntegrationConfig({
                 : "Needs attention"}
             </b>
           </div>
+        </div>
+        <div className="wa-credential-note">
+          <LockKeyhole size={15} />
+          <p>
+            Access tokens and the app secret are managed by your platform
+            administrator as encrypted server secrets. They are never stored in
+            this workspace and are never sent to your browser.
+          </p>
+        </div>
+        <div className="wa-connection-actions">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={validating}
+            onClick={validateConnection}
+          >
+            {validating ? (
+              <>
+                <Loader2 className="spin" size={14} />
+                Validating…
+              </>
+            ) : (
+              "Validate connection"
+            )}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onStartWizard}>
+            Update configuration
+          </Button>
         </div>
         {[
           "Reply automatically to new messages",
@@ -910,6 +960,7 @@ function IntegrationConfig({
             <i />
           </label>
         ))}
+        <WhatsAppTemplatesPanel />
         <div className="settings-save-row">
           <Button
             type="button"
@@ -1057,6 +1108,13 @@ function IntegrationTimeline({
   );
 }
 
+const whatsappProviderLabel = (provider?: string) =>
+  provider === "mock"
+    ? "Mock provider"
+    : provider === "meta"
+      ? "WhatsApp Cloud API"
+      : (provider ?? "WhatsApp");
+
 const wizardTitles = [
   "Choose a provider",
   "Configure WhatsApp",
@@ -1068,17 +1126,20 @@ function WhatsAppWizard({
   open,
   onClose,
   onConnected,
+  metaAvailable = false,
 }: {
   open: boolean;
   onClose: () => void;
   onConnected: () => void;
+  /** Server-side confirmation that Meta Cloud API credentials are present. */
+  metaAvailable?: boolean;
 }) {
-  // Development-only setup copy: "WhatsApp isn’t connected yet" / "Start setup".
-  // Production uses the truthful Not configured state and never opens this mock wizard.
   const [step, setStep] = useState(1);
-  const [phoneNumber, setPhoneNumber] = useState("+1 555 010 1000");
+  const [provider, setProvider] = useState<"mock" | "meta">(
+    metaAvailable ? "meta" : "mock",
+  );
+  const [phoneNumber, setPhoneNumber] = useState("+15550101000");
   const [phoneNumberId, setPhoneNumberId] = useState("mock-phone-number-id");
-  const [recipientId, setRecipientId] = useState("mock-recipient-id");
   const [verifyToken, setVerifyToken] = useState("");
   const [tested, setTested] = useState(false);
   const [error, setError] = useState("");
@@ -1120,10 +1181,9 @@ function WhatsAppWizard({
       setError("");
       try {
         await connectWhatsAppAction({
-          provider: "mock",
+          provider,
           phoneNumber,
           phoneNumberId,
-          recipientId,
           verifyToken,
         });
         setVerifyToken("");
@@ -1146,11 +1206,11 @@ function WhatsAppWizard({
       notify("Unable to copy the webhook URL", "error");
     }
   };
+  // Mirrors the server-side E.164 rule so the wizard cannot submit a number the
+  // action will reject.
+  const phoneValid = /^\+[1-9]\d{7,14}$/.test(phoneNumber.trim());
   const configurationReady =
-    phoneNumber.trim().length >= 7 &&
-    phoneNumberId.trim().length >= 2 &&
-    recipientId.trim().length >= 2 &&
-    verifyToken.trim().length >= 8;
+    phoneValid && phoneNumberId.trim().length >= 2 && verifyToken.trim().length >= 8;
   return (
     <Modal open={open} title={wizardTitles[step - 1]} onClose={close}>
       <div className="wizard">
@@ -1171,16 +1231,39 @@ function WhatsAppWizard({
               provider is safe for development and sends no external messages.
             </p>
             <div className="wa-provider-options">
-              <label className="number-option disabled">
-                <input type="radio" name="wa-provider" disabled />
+              <label
+                className={`number-option ${metaAvailable ? (provider === "meta" ? "selected" : "") : "disabled"}`}
+              >
+                <input
+                  type="radio"
+                  name="wa-provider"
+                  disabled={!metaAvailable}
+                  checked={provider === "meta"}
+                  onChange={() => setProvider("meta")}
+                />
                 <span>
                   <b>WhatsApp Cloud API</b>
-                  <small>Meta-hosted production connection</small>
+                  <small>
+                    {metaAvailable
+                      ? "Meta-hosted production connection"
+                      : "Add the Meta server credentials to enable this option"}
+                  </small>
                 </span>
-                <Badge tone="gray">Coming soon</Badge>
+                {metaAvailable ? (
+                  provider === "meta" && <Check size={15} />
+                ) : (
+                  <Badge tone="gray">Not configured</Badge>
+                )}
               </label>
-              <label className="number-option selected">
-                <input type="radio" name="wa-provider" checked readOnly />
+              <label
+                className={`number-option ${provider === "mock" ? "selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="wa-provider"
+                  checked={provider === "mock"}
+                  onChange={() => setProvider("mock")}
+                />
                 <span>
                   <b>Mock for development</b>
                   <small>
@@ -1188,7 +1271,7 @@ function WhatsAppWizard({
                     credentials
                   </small>
                 </span>
-                <Check size={15} />
+                {provider === "mock" && <Check size={15} />}
               </label>
             </div>
           </>
@@ -1202,10 +1285,14 @@ function WhatsAppWizard({
                   setPhoneNumber(event.target.value);
                   setTested(false);
                 }}
-                placeholder="+1 555 010 1000"
+                placeholder="+15550101000"
                 inputMode="tel"
                 autoComplete="tel"
               />
+              <small>
+                International E.164 format, for example +15551234567. Test
+                messages are sent to this number, so use one you control.
+              </small>
             </Field>
             <Field label="Phone Number ID">
               <input
@@ -1217,17 +1304,10 @@ function WhatsAppWizard({
                 placeholder="Provided by WhatsApp"
                 autoComplete="off"
               />
-            </Field>
-            <Field label="Recipient ID">
-              <input
-                value={recipientId}
-                onChange={(event) => {
-                  setRecipientId(event.target.value);
-                  setTested(false);
-                }}
-                placeholder="Webhook recipient identifier"
-                autoComplete="off"
-              />
+              <small>
+                Meta sends this ID on every webhook. It is how Avyrova routes
+                messages to your workspace, so it must match exactly.
+              </small>
             </Field>
             <Field label="Verify Token">
               <input
@@ -1287,7 +1367,9 @@ function WhatsAppWizard({
               <div className="test-checks">
                 <p>
                   <CheckCircle2 size={15} />
-                  Mock provider is available
+                  {provider === "meta"
+                    ? "WhatsApp Cloud API is reachable"
+                    : "Mock provider is available"}
                 </p>
                 <p>
                   <CheckCircle2 size={15} />
@@ -1301,8 +1383,9 @@ function WhatsAppWizard({
             ) : (
               <>
                 <p>
-                  Send a safe provider test to {phoneNumber}. With the mock
-                  provider, no real WhatsApp message leaves Avyrova.
+                  {provider === "meta"
+                    ? `Send a real WhatsApp message to ${phoneNumber} through the Meta Cloud API. This number must have messaged your business within the last 24 hours, or Meta will reject a free-form test.`
+                    : `Send a safe provider test to ${phoneNumber}. With the mock provider, no real WhatsApp message leaves Avyrova.`}
                 </p>
                 <Button type="button" disabled={testing} onClick={runTest}>
                   {testing ? (
