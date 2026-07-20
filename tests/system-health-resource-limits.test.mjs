@@ -4,12 +4,22 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("System Health uses one bounded aggregate RPC and no parallel service fan-out", async () => {
+test("System Health uses only bounded aggregate RPCs and no service fan-out", async () => {
   const action = await read("actions/system-health.ts");
   assert.match(action, /rpc\("get_system_health_dashboard"/);
-  assert.match(action, /AbortSignal\.timeout\(8_000\)/);
-  assert.doesNotMatch(action, /Promise\.all/);
+  // The original hazard was fanning out to services that each issue many
+  // queries. That ban is what matters and is asserted directly below; a blanket
+  // Promise.all ban would also forbid two bounded aggregates, which is safe.
   assert.doesNotMatch(action, /new (HealthService|UsageLimitService|AnalyticsService)/);
+
+  const rpcCalls = action.match(/\.rpc\(/g) ?? [];
+  assert.ok(rpcCalls.length <= 2, `System Health must issue at most 2 RPCs, found ${rpcCalls.length}`);
+  // Every RPC must carry its own timeout so a slow aggregate cannot hang the Worker.
+  const timeouts = action.match(/abortSignal\(AbortSignal\.timeout\(8_000\)\)/g) ?? [];
+  assert.equal(timeouts.length, rpcCalls.length, "every System Health RPC needs a bounded timeout");
+
+  // No unbounded table reads may creep back into the action.
+  assert.doesNotMatch(action, /\.from\(["'](?:messages|audit_logs|ai_usage|conversations)["']\)/);
 });
 
 test("System Health aggregate has strict windows and bounded dynamic groups", async () => {
